@@ -22,3 +22,13 @@ Use case: stylized-concept. Asset type: premium cinematic scientific website ima
 
 Use case: stylized-concept. Asset type: premium cinematic scientific website image, landscape 16:9. Style: photorealistic scientific editorial art direction, exceptionally refined luxury industrial photography, physically based materials, deep midnight navy and graphite background, subtle cold silver and jade teal highlights, sophisticated studio illumination, tactile realism, restrained composition, depth of field. Absolutely no text, lettering, labels, logos, watermarks, UI, diagrams, cartoon symbols, arrows or infographic. Main subject must remain readable at a small website card size. Primary request: a photorealistic close-up of a pristine autonomous materials research laboratory, a precision brushed titanium robotic gripper placing a small crystal sample into a compact scientific instrument on a spotless dark laboratory workbench. Cinematic angle, exquisitely engineered industrial details, a few material sample vessels arranged in soft focus, jade and ice-blue accent lights, no people, no legible markings, no branding. Real advanced laboratory, not fantasy spaceship.
 
+## Cuprate discovery loop
+
+The 24-second film in `discovery-loop.mp4` is a sequence of mathematical illustrations. Its four `loop-*.webp` posters provide the same chapter views for manual navigation and reduced motion. Each view uses the same mesh topology, allowing individual contours to travel continuously into the next coordinate system.
+
+- **Characterization** shows the angular symmetry of the copper 3d orbital in the CuO₂ plane. The two colors denote opposite wavefunction phases.
+- **Prediction** maps a signed d-wave gap, Δ(φ) = Δ₀ cos(2φ), onto an illustrative circular Fermi contour. Four nodes lie on the diagonals.
+- **Design** uses an idealized temperature–hole-doping dome to select an underdoped candidate A and a near-optimal candidate B.
+- **Experiment** shows the expected resistance drop and diamagnetic onset for both candidates. The curves are schematic and contain no measured data.
+
+Background on the physics is available in [Physical Review B on d-wave gaps in cuprates](https://journals.aps.org/prb/abstract/10.1103/PhysRevB.82.144516) and [Reviews of Modern Physics on the copper-oxide planes](https://journals.aps.org/rmp/abstract/10.1103/RevModPhys.70.897).

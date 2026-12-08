@@ -2,6 +2,7 @@
 (() => {
   const selector = 'h1,h2,h3,h4,h5,h6,.people-mission,.cover-heading';
   function tidy(heading) {
+    if (heading.closest('.news-item')) return;
     const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {

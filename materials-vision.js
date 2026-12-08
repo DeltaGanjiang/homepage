@@ -1,114 +1,218 @@
-/* GanJiang's unified framework for scientific discovery. */
+/* A single film morphs between four theoretical views of cuprate superconductivity. */
 (() => {
-  'use strict';
   const section = document.getElementById('vision');
   if (!section) return;
+
   const map = section.querySelector('.vision-map');
-  const buttons = [...section.querySelectorAll('[data-vision-select]')];
-  let selected = 'characterize';
+  const buttons = [...map.querySelectorAll('[data-vision-select]')];
+  const stageNames = buttons.map(button => button.dataset.visionSelect);
+  const film = map.querySelector('[data-vision-film]');
+  const still = map.querySelector('[data-vision-still]');
+  const play = map.querySelector('[data-vision-play]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const play = section.querySelector('[data-vision-play]');
-  const detail = section.querySelector('#vision-detail');
-  const connections = section.querySelector('.vision-connections');
-  const stages = ['characterize', 'predict', 'design', 'experiment'];
+  let selected = 0;
   let playing = !motion.matches;
   let visible = false;
-  let timer;
+  let pendingSeek = null;
+  let failed = false;
+  let destination = null;
+  let frame = 0;
+  let attempt = 0;
+
   const copy = {
     zh: {
-      title: '从理解物质<br /><em>到创造下一代材料</em>',
-      horizon: '物演AI 的科学智能理念 · 干将从表征出发',
-      intro: '干将是物演AI（PhyEvo AI）科学智能框架中的表征智能体。物演AI 的愿景，是让表征、预测、设计与实验在同一框架中持续学习，连接从理解材料到创造材料的每一步。',
+      title: '从理解物质<br><em>到创造下一代材料</em>',
+      intro: '曹斌博士正在搭建物演 AI，让表征、预测、设计与实验相互反馈。干将承担其中的表征任务。',
+      projectLink: '了解表征智能体干将', projectKicker: '物演 AI 的表征智能体 · GanJiang',
       heroCaption: '从理解结构，走向下一次科学发现。',
       visionLink: '探索物演AI理念', leadRole: '项目负责人', leadName: '曹斌', leadOrg: '诺亚方舟伦敦研究院', leadProfile: '个人主页',
-      imageNote: '材料与实验场景为概念视觉',
-      mapTitle: '材料发现的科学智能闭环', mapHint: '选择环节，探索决策如何流动',
-      edgeTop: '结构证据支撑性能推演', edgeRight: '目标牵引设计',
-      edgeBottom: '候选方案进入真实实验', edgeLeft: '实验反馈更新认知',
-      coreTitle: '材料科学通用智能', coreText: '科学目标 · 证据 · 持续学习',
-      characterize: '表征 · 干将', characterizeSummary: '从实验信号，读懂物相与结构',
-      predict: '预测', predictSummary: '从已知结构，推演性能与工艺',
-      design: '设计', designSummary: '从目标性能，反向寻找材料与配方',
-      experiment: '实验', experimentSummary: '连接仪器与机器人，验证新的可能',
-      loopNote: '每一次实验都成为新的证据，让下一轮预测、设计与决策继续进化。',
+      mapPrefix: '材料发现的', mapSubject: '科学智能闭环',
+      characterize: '表征 · 干将', predict: '预测', design: '设计', experiment: '实验',
       frontierTitle: '面向更远的科学前沿', frontierModels: '多模态科学模型',
       frontierPhysics: '物理约束与不确定性', frontierDesign: '主动学习与逆向设计',
       frontierLabs: '自主实验室网络', collaborate: '共同探索材料发现的未来',
-      stages: {
-        characterize: ['表征 / GanJiang', '让材料的真实结构，成为科学决策的起点。', '以 XRD 为起点，把物相识别、多相分解与结构精修连成可审阅的分析过程，为性能推演与材料设计提供结构证据。', '信号输入 / 物相与结构 / 可追溯证据'],
-        predict: ['预测 / PREDICT', '在真实合成之前，推演材料的更多可能。', '联合建模结构、成分与工艺，推演材料的性能、稳定性和可合成性。让物理约束与不确定性参与判断，寻找最值得验证的科学假设。', '结构与成分 / 性能与工艺 / 不确定性评估'],
-        design: ['设计 / DESIGN', '从目标性能出发，反向探索未知材料空间。', '以目标性能和现实约束引导逆向设计，连接生成模型、计算筛选与主动学习，探索候选结构、材料配方和实验条件，让每一次选择都服务于下一个科学问题。', '科学目标 / 候选结构与配方 / 下一轮实验选择'],
-        experiment: ['实验 / EXPERIMENT', '让数字世界的科学假设，在物理世界获得回答。', '连接仪器、自动化合成与机器人实验室，将科学方案带入真实实验。让成功与失败都回流为证据，推动模型更新与下一轮科学决策。', '仪器与机器人 / 真实实验反馈 / 闭环持续学习']
-      }
+      pause: '暂停演示', resume: '播放闭环',
+      mapIntro: "从铜氧面出发，哪些关于超导的判断可以用实验检验？",
+      characterizeNote: "辨认轨道取向",
+      predictNote: "推演能隙节点",
+      designNote: "选择两组掺杂条件",
+      experimentNote: "对照电阻与磁化率",
+      explanations: [
+        ["表征铜氧面的轨道取向", "干将承担表征环节。图中四个瓣沿铜氧键展开，青色与铜色表示轨道波函数相反的相位。这种对称性为后续的配对模型提供结构参照。"],
+        ["预测能隙在哪些方向消失", "以 d 波配对为假设，能隙沿费米轮廓改变符号。青色和铜色曲面与零能隙平面的四个交点，是模型预言的节点。"],
+        ["在相图上选出 A、B 两组", "横轴 p 是空穴掺杂量，纵轴 T 是温度。A 位于欠掺杂一侧，B 接近拱顶。这个简化相图预期 B 的超导转变温度更高。"],
+        ["用两种信号检验预测", "上图是电阻 R，下图是磁化率 χ。从右向左降温，B 先出现电阻下降和抗磁响应，再轮到 A。真实测量可用来检验这一排序。"]
+      ],
+      captions: ["铜 3d 轨道 · 角分布示意", "d 波能隙 · 动量空间示意", "温度–掺杂相图 · 理论示意", "电阻与磁化率 · 预期响应"]
     },
     en: {
-      title: 'Understand matter.<br /><em>Create what comes next.</em>',
-      horizon: 'The PhyEvo AI vision / GanJiang starts with characterization',
-      intro: 'GanJiang is the characterization agent in the PhyEvo AI scientific intelligence framework. The broader vision connects characterization, prediction, design and experiment in a learning loop, from understanding materials to creating what comes next.',
+      title: 'Understand matter<br><em>Create the next generation of materials</em>',
+      intro: 'Dr. Bin Cao is building PhyEvo AI to connect characterization, prediction, design and experiment. GanJiang handles materials characterization within this framework.',
+      projectLink: 'Meet the GanJiang characterization agent', projectKicker: 'PhyEvo AI characterization · GanJiang',
       heroCaption: 'From structural insight to the next scientific discovery.',
       visionLink: 'The PhyEvo AI vision', leadRole: 'Project lead', leadName: 'Bin Cao', leadOrg: 'Noah’s Ark Lab, London', leadProfile: 'Personal website',
-      imageNote: 'Concept imagery of materials and laboratory scenes',
-      mapTitle: 'A scientific intelligence loop for materials discovery', mapHint: 'Select a stage to explore the connections',
-      edgeTop: 'Structure informs prediction', edgeRight: 'Goals guide design',
-      edgeBottom: 'Candidates become experiments', edgeLeft: 'Evidence updates knowledge',
-      coreTitle: 'Intelligence for materials science', coreText: 'Scientific goals · Evidence · Learning',
-      characterize: 'GanJiang', characterizeSummary: 'Read phases and structures from experimental signals',
-      predict: 'Predict', predictSummary: 'Infer properties and processing from structure',
-      design: 'Design', designSummary: 'Work back from target properties to materials and recipes',
-      experiment: 'Experiment', experimentSummary: 'Connect instruments and robots to test new possibilities',
-      loopNote: 'Each experiment brings new evidence, helping the next prediction, design and decision evolve.',
-      frontierTitle: 'Toward the next scientific frontiers', frontierModels: 'Multimodal scientific models',
+      mapPrefix: 'Materials discovery', mapSubject: 'in a closed loop',
+      characterize: 'Characterize', predict: 'Predict', design: 'Design', experiment: 'Experiment',
+      frontierTitle: 'Research frontiers', frontierModels: 'Multimodal scientific models',
       frontierPhysics: 'Physics and uncertainty', frontierDesign: 'Active learning and inverse design',
-      frontierLabs: 'Networks of autonomous labs', collaborate: 'Explore the future of discovery together',
-      stages: {
-        characterize: ['GanJiang / CHARACTERIZATION', 'Ground scientific decisions in the real structure of matter.', 'Starting with XRD, connect phase identification, multiphase decomposition and structural refinement in a reviewable workflow, providing structural evidence for prediction and design.', 'Experimental signals / Phases and structures / Traceable evidence'],
-        predict: ['PREDICT', 'Explore what a material could do before it is synthesized.', 'Jointly model structure, composition and processing to infer properties, stability and synthesizability. Use physical constraints and uncertainty to identify hypotheses worth testing.', 'Structure and composition / Properties and processing / Uncertainty'],
-        design: ['DESIGN', 'Explore unknown materials by working back from a scientific goal.', 'Use target properties and practical constraints to guide inverse design. Bring generative models, computational screening and active learning together to explore candidate structures, recipes and experimental conditions.', 'Scientific goals / Candidate structures and recipes / Experiment selection'],
-        experiment: ['EXPERIMENT', 'Give digital hypotheses an answer in the physical world.', 'Connect instruments, automated synthesis and robotic laboratories to bring scientific plans into real experiments. Return successes and failures as evidence for model updates and the next scientific decision.', 'Instruments and robots / Experimental feedback / Continuous learning']
-      }
+      frontierLabs: 'Networks of autonomous labs', collaborate: 'Explore materials discovery with us',
+      pause: 'Pause animation', resume: 'Play the loop',
+      mapIntro: "Which predictions about superconductivity can be tested, starting from the copper–oxygen plane?",
+      characterizeNote: "Identify orbital orientation",
+      predictNote: "Predict gap nodes",
+      designNote: "Select two doping levels",
+      experimentNote: "Compare resistance and susceptibility",
+      explanations: [
+        ["Resolve the orbital orientation", "GanJiang handles characterization. The four lobes follow the Cu–O bonds. Teal and copper indicate opposite phases of the orbital wavefunction. Its symmetry gives the pairing model a structural reference."],
+        ["Predict where the gap vanishes", "Assume a d-wave pairing state. The gap changes sign around the Fermi contour. The four points where the teal and copper surfaces meet the zero-gap plane are the predicted nodes."],
+        ["Select two doping levels", "The axes are hole concentration p and temperature T. A lies on the underdoped side. B is near the dome maximum. This schematic predicts a higher transition temperature for B."],
+        ["Test with two independent signals", "Resistance R is plotted above magnetic susceptibility χ. Cool from right to left. B shows a resistive drop and a diamagnetic response before A. Measurements can test this ordering."]
+      ],
+      captions: ["Copper 3d orbital · Angular structure", "d-wave gap · Momentum space", "Temperature–doping phase diagram", "Resistance and susceptibility · Expected response"]
     }
   };
+
   function render() {
-    const language = document.documentElement.lang === 'en' ? 'en' : 'zh';
-    const text = copy[language];
-    const [detailLabel, detailTitle, detailBody, detailOutput] = text.stages[selected];
-    const values = { ...text, detailLabel, detailTitle, detailBody, detailOutput };
-    document.querySelectorAll('[data-vision-copy]').forEach(node => {
+    const text = copy[document.documentElement.lang === 'en' ? 'en' : 'zh'];
+    const [stageHeading, stageBody] = text.explanations[selected];
+    const values = { ...text, stageHeading, stageBody, artCaption: text.captions[selected] };
+    for (const node of document.querySelectorAll('[data-vision-copy]')) {
       const key = node.dataset.visionCopy;
-      if (key === 'title') { if (node.innerHTML !== values[key]) node.innerHTML = values[key]; }
-      else if (node.textContent !== values[key]) node.textContent = values[key];
-    });
-    map.dataset.visionStage = selected;
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.visionSelect === selected)));
-    if (play) {
-      play.textContent = language === 'en' ? (playing ? 'Pause the loop' : 'Play the loop') : (playing ? '暂停演示' : '播放闭环');
-      play.setAttribute('aria-pressed', String(playing));
+      if (key === 'title') {
+        if (node.innerHTML !== values.title) node.innerHTML = values.title;
+      } else if (node.textContent !== values[key]) {
+        node.textContent = values[key];
+      }
     }
+    map.dataset.visionStage = stageNames[selected];
+    buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected)));
+    const label = playing ? text.pause : text.resume;
+    play.setAttribute('aria-label', label);
+    play.title = label;
+    play.dataset.playing = String(playing);
+    play.hidden = failed;
+    map.querySelector('.vision-live').setAttribute('aria-live', playing ? 'off' : 'polite');
   }
-  function schedule() {
-    clearTimeout(timer);
-    const running = playing && visible && !document.hidden && !motion.matches;
-    section.classList.toggle('is-running', running);
-    if (running) connections?.unpauseAnimations(); else connections?.pauseAnimations();
-    detail.setAttribute('aria-live', playing ? 'off' : 'polite');
-    if (running) timer = setTimeout(() => {
-      selected = stages[(stages.indexOf(selected) + 1) % stages.length];
-      render(); schedule();
-    }, 5000);
+
+  function showStill() {
+    map.classList.remove('has-film');
+    still.src = 'assets/images/vision/loop-' + stageNames[selected] + '.webp';
   }
-  buttons.forEach(button => button.addEventListener('click', () => {
+
+  function updateFrame() {
+    if (!Number.isFinite(film.duration) || film.seeking || pendingSeek !== null || film.readyState < 2) return;
+    const now = film.currentTime;
+    if (destination) {
+      const advanced = (now - destination.last + film.duration) % film.duration;
+      destination.remaining -= advanced;
+      destination.last = now;
+      if (destination.remaining <= .025) {
+        destination = null;
+        film.playbackRate = 1;
+        playing = false;
+        film.pause();
+        render();
+      }
+    }
+    const phase = now / film.duration * stageNames.length;
+    const index = Math.min(Math.floor(phase), stageNames.length - 1);
+    if (index !== selected) {
+      selected = index;
+      render();
+    }
+    setProgress(phase);
+    map.classList.add('has-film');
+  }
+
+  function setProgress(phase) {
+    map.style.setProperty('--loop-progress', String(phase / stageNames.length));
+  }
+
+  function tick() {
+    updateFrame();
+    if (!film.paused && visible && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
+  function seekToSelection() {
+    if (pendingSeek === null || !Number.isFinite(film.duration)) return;
+    film.currentTime = (pendingSeek + .48) * film.duration / stageNames.length;
+    pendingSeek = null;
+  }
+
+  function stopAtStill(index) {
+    selected = index;
+    destination = null;
     playing = false;
-    selected = button.dataset.visionSelect;
-    schedule(); render();
+    film.playbackRate = 1;
+    film.pause();
+    pendingSeek = index;
+    showStill();
+    setProgress(index + .48);
+    render();
+  }
+
+  function syncPlayback() {
+    const currentAttempt = ++attempt;
+    if (!playing || !visible || document.hidden || failed) {
+      film.pause();
+      return;
+    }
+    if (!film.hasAttribute('src')) film.src = film.dataset.src;
+    seekToSelection();
+    film.play().catch(() => {
+      if (currentAttempt !== attempt || failed) return;
+      stopAtStill(destination?.index ?? selected);
+    });
+  }
+
+  film.addEventListener('loadedmetadata', seekToSelection);
+  film.addEventListener('playing', () => { cancelAnimationFrame(frame); tick(); });
+  film.addEventListener('pause', () => cancelAnimationFrame(frame));
+  film.addEventListener('error', () => {
+    failed = true;
+    stopAtStill(destination?.index ?? selected);
+  });
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    ++attempt;
+    if (motion.matches || failed || !visible || !Number.isFinite(film.duration) || !map.classList.contains('has-film')) {
+      stopAtStill(index);
+      return;
+    }
+    if (index === selected) {
+      destination = null;
+      film.playbackRate = 1;
+      playing = false;
+      syncPlayback();
+      render();
+      return;
+    }
+    // Travel through the same encoded transitions when a viewer chooses a chapter.
+    const target = (index + .34) * film.duration / stageNames.length;
+    const remaining = (target - film.currentTime + film.duration) % film.duration;
+    destination = { index, remaining, last: film.currentTime };
+    film.playbackRate = Math.min(6, Math.max(1, remaining / 2.4));
+    playing = true;
+    render();
+    syncPlayback();
   }));
-  play?.addEventListener('click', () => { playing = !playing; render(); schedule(); });
+  play.addEventListener('click', () => {
+    destination = null;
+    film.playbackRate = 1;
+    playing = !playing;
+    render();
+    syncPlayback();
+  });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) section.classList.add('has-entered');
-    schedule();
-  }, { threshold: 0.18 }).observe(map);
-  document.addEventListener('visibilitychange', schedule);
-  motion.addEventListener('change', () => { playing = !motion.matches; render(); schedule(); });
+    syncPlayback();
+  }).observe(map);
+  document.addEventListener('visibilitychange', syncPlayback);
+  motion.addEventListener('change', () => {
+    if (motion.matches && destination) stopAtStill(destination.index);
+    playing = !motion.matches;
+    syncPlayback();
+    render();
+  });
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  render(); schedule();
+  render();
 })();

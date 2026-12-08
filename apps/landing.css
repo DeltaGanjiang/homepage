@@ -34,7 +34,6 @@
 .product-film-cover:focus-visible { outline: 3px solid #159b83; outline-offset: -6px; }
 .product-film-caption { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; padding-block: 9px; min-height: 54px; color: var(--theme-muted, #9aa9bb); font-size: 10px; line-height: 1.7; }
 .product-film-youtube { display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; min-height: 36px; color: var(--theme-text, #f0f3f8); font-size: 12px; }
-.product-film-youtube > span:last-child { color: var(--theme-muted, #9aa9bb); }
 .product-film-caption > p { margin-left: 3px; }
 .product-film-download { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; min-height: 36px; color: var(--theme-text, #f0f3f8); white-space: nowrap; }
 .product-film-caption a:hover { color: var(--theme-green, #b4edcf); }

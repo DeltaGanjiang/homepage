@@ -88,4 +88,11 @@
  .footer-identity{flex-direction:row;align-items:center;width:100%;justify-content:space-between;gap:14px}
  .shared-footer .footer-links{justify-content:flex-start;width:100%;padding-top:19px;border-top:1px solid var(--theme-border, #202d43);gap:12px 22px}
 }
+/* The home navigation includes the instrument-control section. */
+@media(min-width:801px) and (max-width:980px){
+ .home-header .menu-toggle{display:block}
+ .home-header .nav{display:none;position:absolute;top:calc(var(--header-h) - 1px);left:16px;right:16px;min-width:0;width:auto;margin:0;padding:16px;border:1px solid var(--theme-border-strong, #435577);border-radius:6px;background:var(--theme-surface, #0b1028);box-shadow:0 16px 35px #0007;align-items:stretch;gap:4px}
+ .home-header .nav.is-open{display:flex;flex-direction:column}
+ .home-header .nav a,.home-header .nav .nav-cta,.home-header .nav .nav-home{display:block;padding:12px;font-size:13px}
+}
 @media(max-width:480px){:root{--site-gutter:20px}.footer-identity p{font-size:10px}.shared-footer .footer-links{gap:12px 19px}}

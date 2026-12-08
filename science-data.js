@@ -1,6 +1,6 @@
 /* Keep the full-resolution measurements out of the entrance scene's requests. */
 (() => {
-  const sections = document.querySelectorAll('#home, #egypt-story, #phase-story, #benchmarks');
+  const sections = document.querySelectorAll('#ganjiang, #egypt-story, #phase-story, #benchmarks');
   if (!sections.length) return;
   let pending = false;
   let requested = false;
@@ -34,6 +34,6 @@
   // Retry a failed request on reconnect or another visit to the research sections.
   window.addEventListener('online', () => { if (requested) load(); });
   document.addEventListener('click', event => {
-    if (event.target.closest('a[href="#home"], a[href="#egypt-story"], a[href="#phase-story"], a[href="#benchmarks"]')) load();
+    if (event.target.closest('a[href="#ganjiang"], a[href="#egypt-story"], a[href="#phase-story"], a[href="#benchmarks"]')) load();
   });
 })();
