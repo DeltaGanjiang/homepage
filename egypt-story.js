@@ -66,9 +66,10 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const language = () => document.documentElement.lang === 'en' ? 'en' : 'zh';
   const duration = 7200;
+  let reduced = motion.matches;
   let stage = 0, elapsed = 0, visible = false;
   // A chapter selection plays once and stays on that plate. Pause is sticky.
-  let playback = motion.matches ? 'paused' : 'loop';
+  let playback = reduced ? 'paused' : 'loop';
   const isPlaying = () => playback !== 'paused' && elapsed < duration;
   let frame, previousTime, peakIntensity;
 
@@ -289,7 +290,7 @@
 
   function illuminate(t) {
     ctx.clearRect(0, 0, size, size);
-    if (motion.matches || !t || t >= 1 || (stage === 2 && !peakIntensity)) {
+    if (reduced || !t || t >= 1 || (stage === 2 && !peakIntensity)) {
       shade.style.opacity = 0;
       return;
     }
@@ -321,7 +322,7 @@
       renderStage();
     }
     buttons[stage].style.setProperty('--egypt-progress', elapsed / duration);
-    if (!motion.matches) illuminate(elapsed / duration);
+    if (!reduced) illuminate(elapsed / duration);
     frame = requestAnimationFrame(tick);
   }
 
@@ -334,7 +335,7 @@
   buttons.forEach((button, i) => button.addEventListener('click', () => {
     stage = i;
     elapsed = 0;
-    playback = motion.matches || playback === 'paused' ? 'paused' : 'once';
+    playback = reduced || playback === 'paused' ? 'paused' : 'once';
     renderStage();
     illuminate(0);
     schedule();
@@ -358,8 +359,9 @@
     illuminate(elapsed / duration);
   }).observe(scene);
   document.addEventListener('visibilitychange', schedule);
-  motion.addEventListener('change', () => {
-    if (motion.matches) {
+  motion.addEventListener('change', event => {
+    reduced = event.matches;
+    if (reduced) {
       playback = 'paused';
       illuminate(0);
       renderStage();
