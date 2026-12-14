@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#060918" />
     <script src="theme.js"></script>
-    <title>XRD 软硬件协同 · 干将与 GJ-Opt</title>
-    <meta name="description" content="干将分析 XRD 图谱，GJ-Opt 规划下一轮实验并返回仪器控制参数。查看 SimDiffractometer 实验结果与真机闭环采样流程。" />
+    <title>Aeris 台式 X 射线衍射仪 · 干将硬件联控</title>
+    <meta name="description" content="在港科大（广州）MCPF 与广州市材料信息学重点实验室的合作支持下，干将与 GJ-Opt 已接入 Aeris 衍射仪。查看实验现场与闭环采样流程。" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:title" content="XRD 软硬件协同 · 干将与 GJ-Opt" />
-    <meta property="og:description" content="从衍射图谱到下一轮采样，了解干将、GJ-Opt 与实验仪器如何协同工作。" />
-    <meta property="og:image" content="https://ganjiang.asia/assets/hardware/aeris-sample-stage.webp" />
+    <meta property="og:title" content="Aeris 台式 X 射线衍射仪 · 干将硬件联控" />
+    <meta property="og:description" content="在港科大（广州）MCPF 与广州市材料信息学重点实验室的合作支持下，干将与 GJ-Opt 已接入 Aeris 衍射仪。查看实验现场与闭环采样流程。" />
+    <meta property="og:image" content="https://ganjiang.asia/assets/hardware/aeris-field-poster.webp" />
     <link rel="canonical" href="https://ganjiang.asia/hardware.html" />
     <link rel="icon" type="image/png" href="assets/images/favicon.png" />
     <link rel="stylesheet" href="styles.css" />
@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="site-chrome.css" />
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="hardware.css" />
+    <link rel="stylesheet" href="field-film.css" />
+    <script defer src="field-film.js"></script>
     <script defer src="script.js"></script>
     <script defer src="design.js"></script>
     <script defer src="hardware.js"></script>
@@ -33,98 +35,168 @@
       </div>
       <nav id="site-nav" class="nav" aria-label="Main navigation">
         <a href="index.html#home" data-i18n="backHome">返回主页</a>
-        <a href="#workflow" data-en="Technology">技术优势</a>
-        <a href="#simulator" data-en="Experiment results">实验结果</a>
+        <a href="#workflow" data-en="Instrument control">联控流程</a>
+        <a href="#nacl" data-en="NaCl rescan">NaCl 补测</a>
         <a href="#collaboration" data-en="Partner with us">合作联系</a>
       </nav>
       <div class="reading-progress" aria-hidden="true"><i></i></div>
     </header>
 
     <main id="hardware-main" tabindex="-1">
-      <section class="hw-hero" aria-labelledby="hardware-title">
-        <div class="hw-hero-copy">
-          <p class="hw-label">GanJiang <span aria-hidden="true">×</span> GJ-Opt</p>
-          <h1 id="hardware-title"><span data-en="Let the data guide">让图谱决定</span><em data-en="the next scan">下一次采样</em></h1>
-          <p class="hw-lead" data-en="GanJiang identifies the phases in an XRD pattern. GJ-Opt reads the scan data, analysis results and conclusions, then returns settings for the next measurement. The team has deployed this loop on a physical diffractometer.">干将从 XRD 图谱中识别物相。GJ-Opt 根据原始数据、分析结果与结论，规划下一轮测量并返回控制参数。团队已在真实衍射仪上跑通这套闭环。</p>
-          <div class="hw-links">
-            <a class="hw-primary" href="#workflow" data-en="Explore the experiment loop">探索实验闭环</a>
-            <a class="text-link" href="#collaboration" data-en="Discuss a collaboration">洽谈合作</a>
+      <section class="hw-field-hero" aria-labelledby="hardware-title">
+        <div class="field-cover">
+          <img class="field-cover-art" src="assets/hardware/aeris-instrument.webp" width="1672" height="941" alt="" fetchpriority="high" decoding="async" />
+          <div class="field-cover-copy">
+            <p class="field-kicker"><img src="assets/images/logo-small.webp" alt="" width="30" height="30" /><b>GanJiang</b><span data-i18n="fieldKicker">硬件联控</span></p>
+            <h1 id="hardware-title" class="field-title"><span data-i18n="fieldTitleFirst">Aeris</span><span data-i18n="fieldTitleLast">台式 X 射线衍射仪</span></h1>
+            <p class="field-lead hw-lead" data-i18n="hardwareHomeIntro">在港科大（广州），干将通过 GJ-Opt 自主调用 Aeris，对同一样品补测。仪器回传新图谱，干将据此复核物相。</p>
+            <div class="field-actions">
+              <a class="field-play" data-field-open aria-haspopup="dialog" href="assets/hardware/aeris-field-film.mp4"><span class="field-play-icon" aria-hidden="true"></span><span data-i18n="fieldWatch">观看真机联控</span><small>0:46</small></a>
+              <a class="field-more" href="#workflow"><span data-i18n="fieldWorkflowLink">探索衍射光路</span></a>
+            </div>
           </div>
+          <figure class="field-screen">
+            <div class="field-preview-media">
+              <video id="field-preview" class="field-preview" width="1120" height="630" playsinline muted controls preload="none" poster="assets/hardware/aeris-field-poster.webp" aria-labelledby="field-preview-title">
+                <source src="assets/hardware/aeris-field-preview.mp4" type="video/mp4" />
+              </video>
+              <button class="field-enlarge" type="button" data-field-open aria-haspopup="dialog" hidden>
+                <span><i class="field-play-icon" aria-hidden="true"></i><span data-i18n="fieldWatch">观看真机联控</span></span>
+              </button>
+              <div class="field-map" id="field-map" hidden>
+                <img src="assets/hardware/aeris-field-map.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+                <button class="field-point field-point-indicator" type="button" data-field-open data-offset="0" aria-haspopup="dialog"><span data-i18n="fieldMapIndicator">X 射线指示灯</span></button>
+                <button class="field-point field-point-optics" type="button" data-field-open data-offset="13.5" aria-haspopup="dialog"><span data-i18n="fieldMapOptics">衍射光路</span></button>
+                <button class="field-point field-point-command" type="button" data-field-open data-offset="29.5" aria-haspopup="dialog"><span data-i18n="fieldMapCommand">补测联控</span></button>
+                <button class="field-point field-point-holder" type="button" data-field-open data-offset="8.5" aria-haspopup="dialog"><span data-i18n="fieldMapHolder">样品位</span></button>
+              </div>
+            </div>
+            <figcaption id="field-preview-caption">
+              <span id="field-preview-title" data-i18n="fieldPreviewCaption">实验室实拍 · NaCl 补测</span>
+              <span class="field-map-guide" data-i18n="fieldMapGuide" hidden>点选机身标注，观看对应片段</span>
+              <div class="field-transport">
+                <button type="button" class="field-map-toggle" aria-controls="field-map" aria-expanded="false" hidden>
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>
+                  <span>仪器导览</span>
+                </button>
+                <button type="button" class="field-preview-voice" aria-controls="field-preview" hidden>
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 9c1.5 1.7 1.5 4.3 0 6m3-9c3 3.4 3 8.6 0 12"/></svg>
+                  <span>开启解说</span>
+                </button>
+                <button class="field-preview-toggle" type="button" aria-controls="field-preview" hidden>播放预览</button>
+                <time datetime="PT17S">0:17</time>
+              </div>
+            </figcaption>
+          </figure>
         </div>
-        <figure class="hw-live">
-          <video id="loop-film" width="1280" height="720" autoplay muted loop playsinline controls preload="metadata" poster="assets/hardware/aeris-targeted-rescan-en.webp" aria-labelledby="field-caption" aria-describedby="film-summary">
-            <source src="assets/hardware/aeris-targeted-rescan-en.mp4" type="video/mp4" />
+        <div class="field-credits">
+          <p class="field-credits-label" data-i18n="hardwareHomeSupport">合作与支持</p>
+          <a href="https://mcpf.hkust-gz.edu.cn/zh/"><small>HKUST(GZ) · MCPF</small><strong data-i18n="fieldMcpfName">香港科技大学（广州）材料表征与制备中央实验室</strong></a>
+          <a href="https://mcpf.hkust-gz.edu.cn/zh/2025/02/17/gmklmi/"><small>Materials Informatics</small><strong data-i18n="hardwareHomeKeyLab">广州市材料信息学重点实验室</strong></a>
+        </div>
+        <dialog class="field-player" aria-labelledby="field-player-title">
+          <header>
+            <p id="field-player-title" data-i18n="fieldFilmTitle">Aeris 真机联控</p>
+            <label class="field-captions">
+              <span data-i18n="fieldSubtitles">字幕</span>
+              <select>
+                <option value="off" data-i18n="fieldSubtitlesOff">无</option>
+                <option value="en" lang="en">English</option>
+                <option value="zh" lang="zh-CN">简体中文</option>
+              </select>
+            </label>
+            <form method="dialog"><button type="submit" data-i18n="fieldClose">关闭</button></form>
+          </header>
+          <video width="1920" height="1080" controls playsinline preload="none" poster="assets/hardware/aeris-field-poster.webp" aria-labelledby="field-player-title">
+            <source src="assets/hardware/aeris-field-film.mp4" type="video/mp4" />
+            <track kind="subtitles" label="English" srclang="en" src="assets/hardware/aeris-field-en.vtt" />
+            <track kind="subtitles" label="简体中文" srclang="zh" src="assets/hardware/aeris-field-zh.vtt" />
           </video>
-          <figcaption id="field-caption"><span data-en="GanJiang × GJ-Opt · Confirming the NaCl structure with a targeted rescan">干将 × GJ-Opt · 补测确认 NaCl 岩盐结构</span><span data-en="Simulated case · 22 s">模拟案例 · 22 秒</span></figcaption>
-          <p id="film-summary" class="hw-visually-hidden" data-en="After an initial scan near 31.8°, GJ-Opt sends a 40–50° rescan to Aeris. The animation follows sample positioning, the scan geometry and the returning pattern. The simulated peak at 45.62° matches the NaCl (220) reflection.">初测在 31.8° 附近出现峰后，GJ-Opt 向 Aeris 下发 40–50° 的补测指令。动画展示样品定位、仪器扫角和图谱回传。补测在 45.62° 处得到与 NaCl (220) 反射吻合的模拟峰。</p>
-        </figure>
+          <p class="field-cue" hidden></p>
+          <div class="field-chapters">
+            <button type="button" data-start="0"><small>00:00</small><span data-i18n="fieldChapterAeris">认识仪器</span></button>
+            <button type="button" data-start="8.5"><small>00:08.5</small><span data-i18n="fieldChapterHolder">样品架</span></button>
+            <button type="button" data-start="13.5"><small>00:13.5</small><span data-i18n="fieldChapterOptics">衍射光路</span></button>
+            <button type="button" data-start="19.5"><small>00:19.5</small><span data-i18n="fieldChapterFirst">初测图谱</span></button>
+            <button type="button" data-start="29.5"><small>00:29.5</small><span data-i18n="fieldChapterCommand">联控补测</span></button>
+            <button type="button" data-start="36.75"><small>00:36.75</small><span data-i18n="fieldChapterResult">峰位复核</span></button>
+          </div>
+        </dialog>
       </section>
 
       <section id="workflow" class="hw-workflow section-shell" aria-labelledby="workflow-title">
-        <p class="hw-label" data-en="How the experiment loop works">闭环实验的技术优势</p>
-        <h2 id="workflow-title" data-en="From a phase assignment to a testable decision">让每个物相判断都能回到仪器验证</h2>
-        <div class="hw-loop" id="animated-loop">
-          <div class="hw-loop-tools">
-            <span data-en="Scan → evidence → control action → new scan">采集 → 分析证据 → 控制参数 → 复测</span>
-            <button type="button" id="loop-motion" hidden>暂停动画</button>
+        <div class="hw-geometry-heading">
+          <div>
+            <p class="hw-label" data-en="Aeris · Inside the instrument">Aeris · 仪器内部</p>
+            <h2 id="workflow-title" data-en="One sample, two scans">同一样品，两次扫描</h2>
           </div>
-          <ol class="hw-stages">
-          <li>
-            <span class="hw-stage-id">GanJiang</span>
-            <div class="hw-scope"><svg viewBox="0 0 280 112" aria-hidden="true">
-                <path class="hw-grid" d="M10 20H270M10 53H270M10 89H270M62 12V94M141 12V94M221 12V94"/>
-                <polyline class="hw-trace-ref" points="10.0,89.0 11.8,89.0 13.5,89.0 15.3,89.0 17.0,89.0 18.8,89.0 20.5,89.0 22.3,89.0 24.0,89.0 25.8,89.0 27.5,89.0 29.3,89.0 31.0,89.0 32.8,89.0 34.5,89.0 36.3,89.0 38.0,89.0 39.8,89.0 41.5,89.0 43.3,88.9 45.0,88.9 46.8,88.9 48.5,88.7 50.3,87.8 52.0,83.0 53.8,83.8 55.5,88.5 57.3,88.8 59.0,88.9 60.8,88.9 62.6,88.9 64.3,88.8 66.1,88.8 67.8,88.7 69.6,88.5 71.3,88.2 73.1,87.4 74.8,84.2 76.6,49.8 78.3,18.9 80.1,70.2 81.8,85.9 83.6,87.8 85.3,88.4 87.1,88.6 88.8,88.7 90.6,88.8 92.3,88.8 94.1,88.9 95.8,88.9 97.6,88.9 99.3,88.9 101.1,88.9 102.8,88.9 104.6,89.0 106.3,89.0 108.1,89.0 109.8,89.0 111.6,89.0 113.3,89.0 115.1,89.0 116.9,89.0 118.6,89.0 120.4,89.0 122.1,89.0 123.9,89.0 125.6,89.0 127.4,89.0 129.1,89.0 130.9,89.0 132.6,89.0 134.4,89.0 136.1,89.0 137.9,88.9 139.6,88.9 141.4,88.9 143.1,88.9 144.9,88.9 146.6,88.9 148.4,88.8 150.1,88.7 151.9,88.5 153.6,88.1 155.4,86.3 157.1,67.0 158.9,49.9 160.6,74.0 162.4,86.8 164.1,88.2 165.9,88.6 167.7,88.7 169.4,88.8 171.2,88.9 172.9,88.9 174.7,88.9 176.4,88.9 178.2,88.9 179.9,89.0 181.7,89.0 183.4,89.0 185.2,89.0 186.9,89.0 188.7,89.0 190.4,89.0 192.2,89.0 193.9,89.0 195.7,89.0 197.4,89.0 199.2,89.0 200.9,89.0 202.7,88.9 204.4,88.9 206.2,88.5 207.9,87.8 209.7,88.2 211.4,88.9 213.2,88.9 214.9,88.9 216.7,88.8 218.4,88.7 220.2,88.1 222.0,81.4 223.7,78.4 225.5,84.5 227.2,88.3 229.0,88.7 230.7,88.9 232.5,88.9 234.2,88.9 236.0,89.0 237.7,89.0 239.5,89.0 241.2,89.0 243.0,89.0 244.7,89.0 246.5,89.0 248.2,89.0 250.0,89.0 251.7,89.0 253.5,89.0 255.2,89.0 257.0,89.0 258.7,89.0 260.5,89.0 262.2,89.0 264.0,89.0 265.7,89.0 267.5,89.0 269.2,89.0 271.0,89.0"/>
-                <polyline class="hw-trace" pathLength="1" points="10.0,88.7 11.8,88.5 13.5,87.2 15.3,78.0 17.0,77.7 18.8,87.7 20.5,88.6 22.3,88.7 24.0,88.8 25.8,88.6 27.5,87.6 29.3,87.6 31.0,88.7 32.8,88.8 34.5,88.8 36.3,88.8 38.0,88.8 39.8,88.8 41.5,88.8 43.3,88.8 45.0,88.8 46.8,88.7 48.5,88.6 50.3,87.7 52.0,82.8 53.8,83.6 55.5,88.3 57.3,88.6 59.0,88.6 60.8,88.4 62.6,86.8 64.3,87.0 66.1,88.2 67.8,87.1 69.6,75.6 71.3,73.8 73.1,85.9 74.8,82.8 76.6,45.2 78.3,17.0 80.1,69.6 81.8,85.6 83.6,87.6 85.3,88.2 87.1,88.4 88.8,87.7 90.6,85.5 92.3,87.0 94.1,88.6 95.8,88.7 97.6,88.7 99.3,88.3 101.1,85.6 102.8,85.7 104.6,88.1 106.3,83.6 108.1,83.5 109.8,88.1 111.6,88.7 113.3,88.8 115.1,88.8 116.9,88.8 118.6,88.8 120.4,88.1 122.1,86.7 123.9,87.6 125.6,88.3 127.4,88.8 129.1,88.8 130.9,88.8 132.6,88.9 134.4,88.9 136.1,88.9 137.9,88.8 139.6,88.2 141.4,88.2 143.1,88.4 144.9,88.0 146.6,88.5 148.4,88.7 150.1,88.7 151.9,88.4 153.6,87.8 155.4,86.2 157.1,66.9 158.9,49.7 160.6,73.9 162.4,86.7 164.1,88.1 165.9,88.5 167.7,88.7 169.4,88.7 171.2,88.5 172.9,88.6 174.7,87.9 176.4,88.0 178.2,88.7 179.9,88.9 181.7,88.9 183.4,88.7 185.2,88.3 186.9,88.5 188.7,88.9 190.4,88.9 192.2,88.9 193.9,88.9 195.7,88.9 197.4,88.9 199.2,88.9 200.9,88.9 202.7,88.9 204.4,88.8 206.2,88.5 207.9,87.8 209.7,88.1 211.4,88.8 213.2,88.9 214.9,88.8 216.7,88.8 218.4,88.6 220.2,87.7 222.0,80.7 223.7,78.0 225.5,84.3 227.2,87.1 229.0,87.3 230.7,88.1 232.5,87.9 234.2,87.5 236.0,87.4 237.7,88.4 239.5,87.8 241.2,87.8 243.0,88.7 244.7,88.8 246.5,88.5 248.2,88.5 250.0,88.6 251.7,88.8 253.5,88.9 255.2,88.9 257.0,88.9 258.7,88.8 260.5,87.9 262.2,87.8 264.0,88.5 265.7,88.8 267.5,88.9 269.2,88.8 271.0,88.5"/>
-                <path class="hw-cursor" d="M10 14V90"/>
-                <text x="10" y="107">20°</text><text x="233" y="107">65° 2θ</text>
-              </svg></div>
-            <h3 data-en="Carry the evidence forward">让证据进入规划</h3>
-            <p data-en="GanJiang calls phase identification, decomposition and refinement tools as needed. GJ-Opt receives the scan, acquisition settings, fit and conclusions together, including any peaks that still need checking.">仪器采集 XRD 图谱后，干将按需调用物相识别、多相分解与结构精修。原始数据、采集条件、拟合结果和结论一起进入 GJ-Opt，待核实的峰也随之进入下一轮规划。</p>
-          </li>
-          <li>
-            <span class="hw-stage-id">GJ-Opt</span>
-            <div class="hw-scope"><svg viewBox="0 0 280 112" aria-hidden="true">
-                <text x="10" y="17">2θ</text><text x="63" y="17">25°</text><text x="209" y="17">40°</text>
-                <path class="hw-grid" d="M10 33H270M10 76H270"/>
-                <path class="hw-range" d="M70 27V40M70 33H225M225 27V40"/>
-                <g class="hw-choices" fill="currentColor">
-                  <circle cx="17" cy="76" r="3"/><circle cx="57" cy="76" r="3"/><circle cx="97" cy="76" r="3"/><circle cx="137" cy="76" r="3"/><circle cx="177" cy="76" r="3"/><circle cx="217" cy="76" r="3"/><circle cx="257" cy="76" r="3"/>
-                </g>
-                <circle class="hw-selector" cx="17" cy="76" r="9"/>
-                <text x="10" y="105">20 s</text><text x="236" y="105">80 s</text>
-              </svg></div>
-            <h3 data-en="Plan within instrument limits">让方案落在仪器能力内</h3>
-            <p data-en="A large language model (LLM) interprets the findings and the research question in semantic space. Bayesian optimization (BO) searches supported settings for the next scan, including its angular range, step size and exposure.">大语言模型（LLM）在语义空间中分析研究目标与已有结论，确定需要补测什么。贝叶斯优化（BO）在硬件支持的参数范围内，选择下一次测量的扫描角度、步长和曝光时间。</p>
-          </li>
-          <li>
-            <span class="hw-stage-id" data-en="Instrument control">仪器控制接口</span>
-            <div class="hw-scope"><svg viewBox="0 0 280 112" aria-hidden="true">
-                <g class="hw-carousel">
-                  <circle cx="87" cy="58" r="42"/><circle cx="87" cy="58" r="8"/>
-                  <circle cx="87" cy="30" r="7"/><circle cx="111" cy="44" r="7"/><circle cx="111" cy="72" r="7"/>
-                  <circle cx="87" cy="86" r="7"/><circle cx="63" cy="72" r="7"/><circle cx="63" cy="44" r="7"/>
-                </g>
-                <path class="hw-beam" d="M178 18L111 44L197 69"/><path class="hw-range" d="M167 11L177 25M192 78L202 60"/>
-                <text x="170" y="101">SLOT 01</text>
-              </svg></div>
-            <h3 data-en="Check the result with a new scan">用新图谱复核原判断</h3>
-            <p data-en="GJ-Opt returns executable control parameters. The system calls the instrument to run a new scan and sends the data back to GanJiang to check whether the candidate peak reappears and the earlier conclusion holds.">GJ-Opt 返回可执行的控制参数，系统自主调用仪器完成新采样。新图谱回到干将，用来检查候选峰能否复现、先前的物相判断是否成立。</p>
-          </li>
-          </ol>
-          <div class="hw-feedback"><i aria-hidden="true"></i><span data-en="New pattern returns to GanJiang for verification">新图谱返回干将复核</span></div>
+          <p class="hw-reading" data-en="The powder stays level while the X-ray source and detector move together. Drag the marker or select a peak to see how the beam path changes.">样品保持水平，X 射线源与探测器同步转动。拖动图谱上的标线，或点选下方峰位，观察光路如何随角度变化。</p>
         </div>
+        <figure class="hw-geometry" id="animated-loop" aria-labelledby="workflow-title">
+          <div class="hw-geometry-view">
+            <video id="aeris-optics" width="1280" height="720" playsinline muted preload="none" poster="assets/hardware/aeris-geometry.webp" aria-describedby="geometry-note" aria-label="Aeris">
+              <source src="assets/hardware/aeris-geometry.mp4" type="video/mp4" />
+            </video>
+            <span class="hw-geometry-tag" data-en="Beam path · Schematic">光路示意</span>
+          </div>
+          <div class="hw-diffraction">
+            <div class="hw-angle-head">
+              <div><span>2θ</span> <output id="geometry-readout" for="geometry-angle" aria-live="off">31.80°</output></div>
+              <button type="button" id="loop-motion" aria-controls="aeris-optics" hidden>播放扫描</button>
+            </div>
+            <div class="hw-profile-key"><span data-en="First scan">初测</span><span data-en="Rescan">补测</span></div>
+            <div class="hw-curve">
+              <img src="assets/hardware/aeris-nacl-profiles.svg" width="500" height="168" loading="lazy" alt="NaCl · (200) 31.8° · (220) 45.62°" />
+              <i aria-hidden="true"></i>
+              <label for="geometry-angle" class="hw-visually-hidden" data-en="Diffraction angle 2θ in degrees">衍射角 2θ，单位为度</label>
+              <input id="geometry-angle" type="range" min="25" max="50" value="31.8" step="0.02" aria-controls="aeris-optics" disabled />
+            </div>
+            <div class="hw-curve-ticks" aria-hidden="true"><span>25°</span><span>30°</span><span>35°</span><span>40°</span><span>45°</span><span>50°</span></div>
+            <div class="hw-peaks">
+              <button type="button" data-reflection="31.8" aria-pressed="true" aria-controls="geometry-angle" disabled><span>(200)</span> 31.8°</button>
+              <button type="button" data-reflection="45.62" aria-pressed="false" aria-controls="geometry-angle" disabled><span>(220)</span> 45.62°</button>
+            </div>
+          </div>
+          <figcaption id="geometry-note">
+            <span data-en="Aeris in the lab with an animated cross section. The two measured profiles are redrawn from the NaCl footage and normalized separately.">Aeris 实拍叠加光路剖面示意。两段实测图谱按 NaCl 原片重绘，强度分别归一化。</span>
+            <a href="https://www.malvernpanalytical.com/en/products/product-range/aeris-range" data-en="Aeris specifications">仪器规格</a>
+          </figcaption>
+        </figure>
       </section>
 
-      <section id="simulator" class="hw-sim" aria-labelledby="sim-title">
+      <section id="nacl" class="hw-sim" aria-labelledby="nacl-title">
         <div class="section-shell">
-          <div class="hw-sim-heading">
-            <div>
-              <p class="hw-label">SimDiffractometer</p>
-              <h2 id="sim-title"><span data-en="One powder,">同一样品，</span><wbr /><span data-en="two orientations">两种装样取向</span></h2>
-            </div>
-            <p data-en="Two slots hold the same NaCl powder. Packing gives the crystallites different preferred orientations. Both scans show the same reflections near 31.8° and 45.6°, but their relative intensities change.">同一份 NaCl 粉末分装在两个仓位，装样时晶粒形成了不同的择优取向。两次扫描都能看到 31.8° 和 45.6° 附近的峰，但两个峰的相对强度发生了变化。</p>
+          <p class="hw-label" data-en="Aeris measurement · NaCl">Aeris 真机测量 · NaCl</p>
+          <h2 id="nacl-title" data-en="How a second peak supports the NaCl assignment">第二个峰如何验证 NaCl</h2>
+          <ol class="hw-nacl-sequence">
+            <li><strong>31.8°</strong><p data-en="GanJiang finds that this peak in the initial pattern is consistent with the (200) reflection of NaCl.">干将调用物相识别工具，发现初测中的这个峰与 NaCl 的 (200) 反射相符。</p></li>
+            <li><strong>40–50°</strong><p data-en="The first scan stops at 40°. To look for the expected (220) peak near 45.6°, GanJiang requests a second scan via GJ-Opt.">初测只扫到 40°，预期的 (220) 峰在 45.6° 附近。干将通过 GJ-Opt 调用 Aeris 补测这个区间。</p></li>
+            <li><strong>45.62°</strong><p data-en="Aeris returns the new pattern. GanJiang matches the peak to the (220) reflection of rock-salt NaCl.">Aeris 返回新图谱，干将读到与岩盐型 NaCl 的 (220) 反射相符的峰，进一步支持初步判断。</p></li>
+          </ol>
+        <div class="hw-workflow-intro">
+          <div>
+            <p class="hw-label" data-en="GJ-Opt workbench">GJ-Opt 工作站实录</p>
+            <h3 id="workbench-title" data-en="A wider scan for a different powder">另一份粉末，为何扩大扫描范围？</h3>
+            <p class="hw-reading" data-en="The first scan put SnO₂ at the top of the candidate list. To look for peaks the scan may have missed, GJ-Opt used Bayesian optimization to select a wider range, step size and exposure within the instrument’s limits.">初测后，SnO₂ 排在候选物相首位。为了寻找可能漏测的峰，GJ-Opt 结合仪器可用的角度、步长和曝光时间，通过贝叶斯优化给出以下补测参数。</p>
+            <dl class="hw-readout">
+              <div><dt data-en="Scan range">扫描范围</dt><dd>5–120°</dd></div>
+              <div><dt data-en="Step size">步长</dt><dd>0.02°</dd></div>
+              <div><dt data-en="Time per step">每步曝光</dt><dd>20 s</dd></div>
+            </dl>
           </div>
-
+          <figure class="hw-workbench">
+            <img src="assets/hardware/gj-opt-workstation.webp" width="1440" height="810" loading="lazy" decoding="async" alt="GJ-Opt 屏幕上的候选物相、扫描角度和曝光时间" data-en-alt="The GJ-Opt screen showing candidate phases, scan angles and exposure time" />
+            <figcaption><span data-en="GJ-Opt workbench · Candidate phases and rescan settings">GJ-Opt 工作站 · 候选物相与补测参数</span><a href="assets/hardware/gj-opt-workstation.webp" data-en="View full size">放大查看</a></figcaption>
+          </figure>
+        </div>
+          <details id="simulator" class="hw-model">
+            <summary data-en="Compare two loading orientations in the simulator">查看双仓装样取向模型与对照数据</summary>
+            <div class="hw-sim-heading">
+              <div><p class="hw-label">SimDiffractometer</p>
+                <h3 id="sim-title" data-en="One powder, two loading orientations">同一样品，两种装样取向</h3>
+              </div>
+              <p data-en="Two modeled loadings of the same NaCl powder give different preferred orientations. Compare their peak intensities at the same scan settings.">这个独立的装样模型将同一份 NaCl 粉末分装在两个仓位，用相同扫描条件对照两种择优取向的峰强。</p>
+            </div>
           <div class="hw-example">
             <div class="hw-settings">
               <h3 data-en="Scan control parameters">扫描控制参数</h3>
@@ -163,26 +235,31 @@
             </figure>
           </div>
           <p class="hw-scan-note" data-en="After background subtraction, the (200)/(220) peak area ratio falls from 2.18 in slot 1 to 1.34 in slot 2. The (220) reflection is stronger relative to (200) in the second loading. Integration windows are 31.2–32.3° and 45.0–46.3°, respectively.">扣除模拟背景后，(200)/(220) 峰面积比从 1 号仓的 2.18 降至 2 号仓的 1.34。换一种装样取向，(220) 峰相对 (200) 峰更强。两峰的积分区间分别为 31.2–32.3° 和 45.0–46.3°。</p>
+          </details>
         </div>
       </section>
 
       <section id="collaboration" class="hw-deploy section-shell" aria-labelledby="collab-title">
         <div class="hw-deploy-lead">
           <figure>
-            <img src="assets/hardware/aeris-sample-stage.webp" width="1245" height="821" loading="lazy" alt="Aeris 台式衍射仪的样品台" data-en-alt="Sample stage on an Aeris benchtop diffractometer" />
-            <figcaption><strong>Aeris</strong><span data-en="Benchtop X-ray diffractometer">台式 X 射线衍射仪</span></figcaption>
+            <img src="assets/hardware/materials-ai-lab.webp" width="1224" height="688" loading="lazy" decoding="async" alt="透过观察窗可见实验设备，旁边的屏幕写有「广州市材料信息学重点实验室」和「材料AI实验室」。" data-en-alt="Instruments are visible through the observation window. A screen beside it identifies the Materials AI Lab and the Guangzhou Municipal Key Laboratory of Materials Informatics." />
+            <figcaption data-en="The Materials AI Lab at HKUST(GZ)">香港科技大学（广州）材料 AI 实验室</figcaption>
           </figure>
           <div>
-            <p class="hw-label" data-en="Hardware deployment &amp; collaboration">真机部署与合作</p>
-            <h2 id="collab-title" data-en="Let AI run characterization from measurement to analysis">让 AI 接管从测量到分析的表征流程</h2>
-            <p data-en="Once the sample is loaded, the researcher sets the task: identify the phases in this powder. GanJiang and GJ-Opt choose how to scan it, operate the diffractometer and interpret the returned pattern. If two phases are hard to distinguish, they take another measurement before reporting the assignment and its supporting scans. This control loop has run on a physical diffractometer.">样品装好后，研究者交给干将一个任务，例如判断这批粉末中含有哪些物相。干将与 GJ-Opt 选择测量条件，操控衍射仪采集图谱并完成分析。遇到难以区分的物相，就让仪器补测，再把结论和支撑结论的图谱一同交付。这套控制闭环已在真实衍射仪上运行。</p>
+            <p class="hw-label" data-en="Collaboration and support">合作与支持</p>
+            <h2 id="collab-title" data-en="The labs behind the instrument work">支持真机联控的实验室</h2>
+            <ul class="hw-facilities">
+              <li><a href="https://mcpf.hkust-gz.edu.cn/zh/" data-en="Materials Characterization and Preparation Facility (MCPF), HKUST(GZ)">香港科技大学（广州）材料表征与制备中央实验室（MCPF）</a></li>
+              <li><a href="https://mcpf.hkust-gz.edu.cn/zh/2025/02/17/gmklmi/" data-en="Guangzhou Municipal Key Laboratory of Materials Informatics">广州市材料信息学重点实验室</a></li>
+            </ul>
+            <p data-en="With support from both labs, GanJiang and GJ-Opt connect directly to Aeris. When the first pattern leaves more than one plausible phase, GanJiang requests a second measurement through GJ-Opt and checks the result against the new pattern.">在两家实验室的支持下，干将与 GJ-Opt 接入了 Aeris。干将从初测图谱中识别候选物相，需要更多证据时，便通过 GJ-Opt 调用仪器补测，再用新图谱复核判断。</p>
           </div>
         </div>
         <div class="hw-partners">
           <article>
             <p class="hw-partner-audience" data-en="For instrument manufacturers">仪器厂商</p>
             <h3 data-en="Ship your application expertise with the instrument">把应用专家的表征能力随设备交付</h3>
-            <p data-en="A quality-control customer wants to know whether a batch contains an impurity. Work with us to turn your engineers’ validated method into an application for your instrument. An operator loads the sample and receives the impurity assessment and the scans behind it. You can sell the application with new instruments or offer it as an upgrade for compatible systems already in the field.">质检客户买仪器，是为了知道这批粉末里有没有杂相。厂商可以把应用工程师验证过的方法做成机型应用，让操作员装样后直接拿到杂相判断、复测图谱和依据。这套应用既可随新机销售，也可作为兼容机型的软件升级，让更多客户用上同一套专家方法。</p>
+            <p data-en="A quality-control customer wants to know whether a batch contains an impurity. Work with us to turn your engineers’ validated method into an application for your instrument. The agent runs the scan and returns an impurity assessment with its supporting patterns. You can sell the application with new instruments or offer it as an upgrade for compatible systems already in the field.">质检客户买仪器，是为了知道这批粉末里有没有杂相。厂商可以把应用工程师验证过的方法做成机型应用，由智能体自主完成测量，并交付杂相判断、复测图谱和依据。这套应用既可随新机销售，也可作为兼容机型的软件升级，让更多客户用上同一套专家方法。</p>
             <a class="text-link" href="mailto:bincao@hkust-gz.edu.cn?subject=GanJiang%20%C2%B7%20Instrument%20integration" data-en="Develop an application for your instrument">为我的机型开发表征应用</a>
           </article>
           <article>

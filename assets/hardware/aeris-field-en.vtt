@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:03.947 line:85%
+This is Aeris, a benchtop X-ray diffractometer.
+
+00:00:04.120 --> 00:00:07.845 line:85%
+Here in Guangzhou, GanJiang controls the instrument.
+
+00:00:08.700 --> 00:00:11.677 line:85%
+A circular holder keeps the powder in place.
+
+00:00:13.410 --> 00:00:16.965 line:85%
+Inside, the X-ray source and detector move together.
+
+00:00:17.000 --> 00:00:18.805 line:85%
+The sample stays level.
+
+00:00:19.590 --> 00:00:23.894 line:85%
+The first scan reveals a peak at 31.8°.
+
+00:00:24.060 --> 00:00:26.650 line:85%
+Sodium chloride would give another peak
+
+00:00:26.650 --> 00:00:29.213 line:85%
+near 45.6°.
+
+00:00:29.500 --> 00:00:33.369 line:85%
+GanJiang sends a new scan request through GJ-Opt.
+
+00:00:33.500 --> 00:00:36.685 line:85%
+Aeris now scans from 40° to 50°.
+
+00:00:37.880 --> 00:00:42.110 line:85%
+A peak at 45.62° supports the match.
+
+00:00:42.310 --> 00:00:45.756 line:85%
+GanJiang. Autonomous X-ray diffraction.

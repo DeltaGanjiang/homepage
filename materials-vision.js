@@ -1,218 +1,295 @@
-/* A single film morphs between four theoretical views of cuprate superconductivity. */
 (() => {
   const section = document.getElementById('vision');
   if (!section) return;
-
   const map = section.querySelector('.vision-map');
-  const buttons = [...map.querySelectorAll('[data-vision-select]')];
-  const stageNames = buttons.map(button => button.dataset.visionSelect);
-  const film = map.querySelector('[data-vision-film]');
-  const still = map.querySelector('[data-vision-still]');
+  const hero = section.querySelector('.vision-crystal video');
+  const motion = section.querySelector('[data-crystal-play]');
+  const buttons = Array.from(map.querySelectorAll('[data-vision-select]'));
   const play = map.querySelector('[data-vision-play]');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let selected = 0;
-  let playing = !motion.matches;
-  let visible = false;
-  let pendingSeek = null;
-  let failed = false;
-  let destination = null;
-  let frame = 0;
-  let attempt = 0;
+  const details = map.querySelector('.vision-live');
+  const slider = map.querySelector('#vision-slider');
+  const parameter = map.querySelector('.vision-parameter');
+  const action = map.querySelector('[data-vision-action]');
+  const canvas = map.querySelector('canvas');
+  const still = map.querySelector('.vision-still');
+  const readout = map.querySelector('[data-vision-readout]');
+  const output = parameter.querySelector('output');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const automatic = () => !reduced.matches && !navigator.connection?.saveData;
+  const english = () => document.documentElement.lang === 'en';
 
   const copy = {
     zh: {
-      title: '从理解物质<br><em>到创造下一代材料</em>',
-      intro: '曹斌博士正在搭建物演 AI，让表征、预测、设计与实验相互反馈。干将承担其中的表征任务。',
-      projectLink: '了解表征智能体干将', projectKicker: '物演 AI 的表征智能体 · GanJiang',
-      heroCaption: '从理解结构，走向下一次科学发现。',
-      visionLink: '探索物演AI理念', leadRole: '项目负责人', leadName: '曹斌', leadOrg: '诺亚方舟伦敦研究院', leadProfile: '个人主页',
-      mapPrefix: '材料发现的', mapSubject: '科学智能闭环',
-      characterize: '表征 · 干将', predict: '预测', design: '设计', experiment: '实验',
-      frontierTitle: '面向更远的科学前沿', frontierModels: '多模态科学模型',
-      frontierPhysics: '物理约束与不确定性', frontierDesign: '主动学习与逆向设计',
-      frontierLabs: '自主实验室网络', collaborate: '共同探索材料发现的未来',
-      pause: '暂停演示', resume: '播放闭环',
-      mapIntro: "从铜氧面出发，哪些关于超导的判断可以用实验检验？",
-      characterizeNote: "辨认轨道取向",
-      predictNote: "推演能隙节点",
-      designNote: "选择两组掺杂条件",
-      experimentNote: "对照电阻与磁化率",
-      explanations: [
-        ["表征铜氧面的轨道取向", "干将承担表征环节。图中四个瓣沿铜氧键展开，青色与铜色表示轨道波函数相反的相位。这种对称性为后续的配对模型提供结构参照。"],
-        ["预测能隙在哪些方向消失", "以 d 波配对为假设，能隙沿费米轮廓改变符号。青色和铜色曲面与零能隙平面的四个交点，是模型预言的节点。"],
-        ["在相图上选出 A、B 两组", "横轴 p 是空穴掺杂量，纵轴 T 是温度。A 位于欠掺杂一侧，B 接近拱顶。这个简化相图预期 B 的超导转变温度更高。"],
-        ["用两种信号检验预测", "上图是电阻 R，下图是磁化率 χ。从右向左降温，B 先出现电阻下降和抗磁响应，再轮到 A。真实测量可用来检验这一排序。"]
-      ],
-      captions: ["铜 3d 轨道 · 角分布示意", "d 波能隙 · 动量空间示意", "温度–掺杂相图 · 理论示意", "电阻与磁化率 · 预期响应"]
+      titleFirst: '从原子结构', titleLast: '到材料性能',
+      intro: '干将从衍射图谱中识别晶体结构。物演 AI 以此预测材料性能，设计下一组样品，再用实验检验预测。',
+      projectLink: '认识干将', enterProject: '探索物演 AI', projectKicker: '物演 AI 的表征智能体 · GanJiang',
+      explore: '探索超导模型', crystal: '铜氧平面示意', playCrystal: '播放晶格动画', pauseCrystal: '暂停晶格动画',
+      heroCaption: '从理解结构，走向下一次科学发现。', visionLink: '探索物演 AI',
+      leadRole: '项目负责人', leadName: '曹斌博士', leadOrg: '诺亚方舟伦敦研究院', leadProfile: '个人主页',
+      caseTitle: '铜氧化物超导体', caseType: '理论示例',
+      characterize: '表征', predict: '预测', design: '设计', experiment: '实验',
+      frontierTitle: '研究方向', frontierModels: '多模态科学模型', frontierPhysics: '物理约束与不确定性',
+      frontierDesign: '主动学习与逆向设计', frontierLabs: '自主实验室网络', collaborate: '探索科研合作',
+      pause: '暂停演示', play: '播放演示', together: '同时转变', first: ' 先进入超导态', node: '节点',
+      stages: [
+        ['干将 · 结构表征', '铜氧键与轨道取向', '干将从衍射图谱中辨认晶体结构。在铜氧平面上，铜的 3d 轨道有四个沿铜氧键展开的瓣。蓝色和琥珀色代表相反的相位。',
+         '铜 3d 轨道的角分布', '观察角度', '拖动晶格旋转视角', '复位视角'],
+        ['d 波配对模型', '能隙消失的四个方向', '沿费米轮廓转动，观察能隙怎样改变符号。在这个简化模型中，能隙在 45° 处降到零。此后每转 90°，就会遇到下一个节点。',
+         '动量空间 · d 波能隙', '方位角 φ', '沿轮廓寻找零点', '下一个节点'],
+        ['样品设计', '掺杂怎样影响转变温度', '固定样品 A 的空穴浓度为 0.10，调节 B 的浓度。相图上的点越高，模型预测的超导转变温度就越高。下一步将用这两组参数比较降温曲线。',
+         '温度与掺杂量 · 经验模型', '样品 B 的空穴浓度 p', '每个平面铜原子的空穴数', '选取峰顶'],
+        ['实验检验', '降温时的两种信号', '让两组样品一起降温。模型预期，在各自的转变温度附近，电阻下降，抗磁响应出现。实测这两种信号，就能检验预测的先后顺序。',
+         '电阻与磁化率 · 预期响应', '相对温度 T / Tc,max', '向左拖动降温', '比较转变']
+      ]
     },
     en: {
-      title: 'Understand matter<br><em>Create the next generation of materials</em>',
-      intro: 'Dr. Bin Cao is building PhyEvo AI to connect characterization, prediction, design and experiment. GanJiang handles materials characterization within this framework.',
-      projectLink: 'Meet the GanJiang characterization agent', projectKicker: 'PhyEvo AI characterization · GanJiang',
-      heroCaption: 'From structural insight to the next scientific discovery.',
-      visionLink: 'The PhyEvo AI vision', leadRole: 'Project lead', leadName: 'Bin Cao', leadOrg: 'Noah’s Ark Lab, London', leadProfile: 'Personal website',
-      mapPrefix: 'Materials discovery', mapSubject: 'in a closed loop',
+      titleFirst: 'From atoms', titleLast: 'to properties',
+      intro: 'GanJiang identifies crystal structures from diffraction patterns. PhyEvo AI uses those structures to predict properties, design samples and test predictions in the lab.',
+      projectLink: 'Meet GanJiang', enterProject: 'Explore PhyEvo AI', projectKicker: 'PhyEvo AI characterization · GanJiang',
+      explore: 'Explore the model', crystal: 'Cu–O plane · Illustration', playCrystal: 'Play lattice animation', pauseCrystal: 'Pause lattice animation',
+      heroCaption: 'From structural insight to the next scientific discovery.', visionLink: 'Explore PhyEvo AI',
+      leadRole: 'Project lead', leadName: 'Dr. Bin Cao', leadOrg: 'Noah’s Ark Lab, London', leadProfile: 'Personal website',
+      caseTitle: 'Cuprate superconductors', caseType: 'Theoretical example',
       characterize: 'Characterize', predict: 'Predict', design: 'Design', experiment: 'Experiment',
-      frontierTitle: 'Research frontiers', frontierModels: 'Multimodal scientific models',
-      frontierPhysics: 'Physics and uncertainty', frontierDesign: 'Active learning and inverse design',
-      frontierLabs: 'Networks of autonomous labs', collaborate: 'Explore materials discovery with us',
-      pause: 'Pause animation', resume: 'Play the loop',
-      mapIntro: "Which predictions about superconductivity can be tested, starting from the copper–oxygen plane?",
-      characterizeNote: "Identify orbital orientation",
-      predictNote: "Predict gap nodes",
-      designNote: "Select two doping levels",
-      experimentNote: "Compare resistance and susceptibility",
-      explanations: [
-        ["Resolve the orbital orientation", "GanJiang handles characterization. The four lobes follow the Cu–O bonds. Teal and copper indicate opposite phases of the orbital wavefunction. Its symmetry gives the pairing model a structural reference."],
-        ["Predict where the gap vanishes", "Assume a d-wave pairing state. The gap changes sign around the Fermi contour. The four points where the teal and copper surfaces meet the zero-gap plane are the predicted nodes."],
-        ["Select two doping levels", "The axes are hole concentration p and temperature T. A lies on the underdoped side. B is near the dome maximum. This schematic predicts a higher transition temperature for B."],
-        ["Test with two independent signals", "Resistance R is plotted above magnetic susceptibility χ. Cool from right to left. B shows a resistive drop and a diamagnetic response before A. Measurements can test this ordering."]
-      ],
-      captions: ["Copper 3d orbital · Angular structure", "d-wave gap · Momentum space", "Temperature–doping phase diagram", "Resistance and susceptibility · Expected response"]
+      frontierTitle: 'Research areas', frontierModels: 'Multimodal scientific models', frontierPhysics: 'Physics and uncertainty',
+      frontierDesign: 'Active learning and inverse design', frontierLabs: 'Autonomous laboratory networks', collaborate: 'Research partnerships',
+      pause: 'Pause demonstration', play: 'Play demonstration', together: 'Same transition temperature', first: ' transitions first', node: 'Node',
+      stages: [
+        ['GanJiang · Characterization', 'The copper–oxygen plane', 'GanJiang identifies crystal structures from diffraction patterns. Here the four lobes of a copper 3d orbital point along the Cu–O bonds. Blue and amber represent opposite phases.',
+         'Copper 3d orbital', 'Viewing angle', 'Drag the lattice to rotate', 'Reset view'],
+        ['d-wave pairing', 'Four gap nodes', 'Follow the gap around the Fermi contour. In this model it changes sign at 45°, where the gap is zero. Turn another 90° to reach the next node.',
+         'd-wave gap in momentum space', 'Azimuth φ', 'Trace the zero crossings', 'Next node'],
+        ['Sample design', 'Tuning the transition', 'Hold A at 0.10 holes per copper site and adjust B. Higher points on the dome predict higher transition temperatures. Both settings carry over to the cooling curves.',
+         'Doping and temperature · Model', 'Hole concentration p in B', 'Holes per planar Cu site', 'Select peak'],
+        ['Experimental test', 'Two signals on cooling', 'As each sample cools through its transition, the model predicts a drop in resistance and the onset of diamagnetism. Measuring both signals tests the predicted order.',
+         'Expected R and χ', 'Relative temperature T / Tc,max', 'Drag left to cool', 'Compare transitions']
+      ]
     }
   };
-
-  function render() {
-    const text = copy[document.documentElement.lang === 'en' ? 'en' : 'zh'];
-    const [stageHeading, stageBody] = text.explanations[selected];
-    const values = { ...text, stageHeading, stageBody, artCaption: text.captions[selected] };
-    for (const node of document.querySelectorAll('[data-vision-copy]')) {
-      const key = node.dataset.visionCopy;
-      if (key === 'title') {
-        if (node.innerHTML !== values.title) node.innerHTML = values.title;
-      } else if (node.textContent !== values[key]) {
-        node.textContent = values[key];
-      }
-    }
-    map.dataset.visionStage = stageNames[selected];
-    buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected)));
-    const label = playing ? text.pause : text.resume;
-    play.setAttribute('aria-label', label);
-    play.title = label;
-    play.dataset.playing = String(playing);
-    play.hidden = failed;
-    map.querySelector('.vision-live').setAttribute('aria-live', playing ? 'off' : 'polite');
+  const words = () => english() ? copy.en : copy.zh;
+  function setMotion(button, active, label) {
+    button.dataset.playing = String(active);
+    button.setAttribute('aria-label', label);
+    button.title = label;
   }
 
-  function showStill() {
-    map.classList.remove('has-film');
-    still.src = 'assets/images/vision/loop-' + stageNames[selected] + '.webp';
+  // The opening is an independently rendered 30 fps loop. A poster stays in place
+  // until this section is visible, including on the site's separate welcome screen.
+  let heroOn = automatic();
+  let heroVisible = false;
+  function heroButton() {
+    setMotion(motion, !hero.paused, hero.paused ? words().playCrystal : words().pauseCrystal);
   }
-
-  function updateFrame() {
-    if (!Number.isFinite(film.duration) || film.seeking || pendingSeek !== null || film.readyState < 2) return;
-    const now = film.currentTime;
-    if (destination) {
-      const advanced = (now - destination.last + film.duration) % film.duration;
-      destination.remaining -= advanced;
-      destination.last = now;
-      if (destination.remaining <= .025) {
-        destination = null;
-        film.playbackRate = 1;
-        playing = false;
-        film.pause();
-        render();
-      }
-    }
-    const phase = now / film.duration * stageNames.length;
-    const index = Math.min(Math.floor(phase), stageNames.length - 1);
-    if (index !== selected) {
-      selected = index;
-      render();
-    }
-    setProgress(phase);
-    map.classList.add('has-film');
+  function syncHero() {
+    if (heroVisible && heroOn && !document.hidden) hero.play().catch(heroButton);
+    else hero.pause();
   }
-
-  function setProgress(phase) {
-    map.style.setProperty('--loop-progress', String(phase / stageNames.length));
-  }
-
-  function tick() {
-    updateFrame();
-    if (!film.paused && visible && !document.hidden) frame = requestAnimationFrame(tick);
-  }
-
-  function seekToSelection() {
-    if (pendingSeek === null || !Number.isFinite(film.duration)) return;
-    film.currentTime = (pendingSeek + .48) * film.duration / stageNames.length;
-    pendingSeek = null;
-  }
-
-  function stopAtStill(index) {
-    selected = index;
-    destination = null;
-    playing = false;
-    film.playbackRate = 1;
-    film.pause();
-    pendingSeek = index;
-    showStill();
-    setProgress(index + .48);
-    render();
-  }
-
-  function syncPlayback() {
-    const currentAttempt = ++attempt;
-    if (!playing || !visible || document.hidden || failed) {
-      film.pause();
-      return;
-    }
-    if (!film.hasAttribute('src')) film.src = film.dataset.src;
-    seekToSelection();
-    film.play().catch(() => {
-      if (currentAttempt !== attempt || failed) return;
-      stopAtStill(destination?.index ?? selected);
-    });
-  }
-
-  film.addEventListener('loadedmetadata', seekToSelection);
-  film.addEventListener('playing', () => { cancelAnimationFrame(frame); tick(); });
-  film.addEventListener('pause', () => cancelAnimationFrame(frame));
-  film.addEventListener('error', () => {
-    failed = true;
-    stopAtStill(destination?.index ?? selected);
-  });
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
-    ++attempt;
-    if (motion.matches || failed || !visible || !Number.isFinite(film.duration) || !map.classList.contains('has-film')) {
-      stopAtStill(index);
-      return;
-    }
-    if (index === selected) {
-      destination = null;
-      film.playbackRate = 1;
-      playing = false;
-      syncPlayback();
-      render();
-      return;
-    }
-    // Travel through the same encoded transitions when a viewer chooses a chapter.
-    const target = (index + .34) * film.duration / stageNames.length;
-    const remaining = (target - film.currentTime + film.duration) % film.duration;
-    destination = { index, remaining, last: film.currentTime };
-    film.playbackRate = Math.min(6, Math.max(1, remaining / 2.4));
-    playing = true;
-    render();
-    syncPlayback();
-  }));
-  play.addEventListener('click', () => {
-    destination = null;
-    film.playbackRate = 1;
-    playing = !playing;
-    render();
-    syncPlayback();
-  });
+  hero.muted = true;
+  motion.hidden = false;
+  motion.addEventListener('click', () => { heroOn = hero.paused; syncHero(); });
+  for (const name of ['play', 'pause']) hero.addEventListener(name, heroButton);
+  hero.addEventListener('error', () => { motion.hidden = true; });
   new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    syncPlayback();
-  }).observe(map);
-  document.addEventListener('visibilitychange', syncPlayback);
-  motion.addEventListener('change', () => {
-    if (motion.matches && destination) stopAtStill(destination.index);
-    playing = !motion.matches;
-    syncPlayback();
-    render();
+    heroVisible = entry.isIntersecting && entry.intersectionRatio >= .15;
+    syncHero();
+  }, { threshold: [0, .15] }).observe(hero);
+  document.addEventListener('visibilitychange', syncHero);
+  const context = canvas.getContext('2d');
+  const diagram = context && typeof CuprateFigure === 'function' ? new CuprateFigure(context) : null;
+  const values = [32, 45, .16, .85];
+  const ranges = [[-180, 180, 1], [0, 360, 1], [.12, .25, .001], [.20, 1.15, .01]];
+  const duration = 10800;
+  let stage = 0;
+  let elapsed = 0;
+  let playing = automatic() && !!diagram;
+  let visible = false;
+  let lastFrame = 0;
+  let animation = 0;
+  let dragging;
+  let manual = false;
+  let previousArt;
+  const ease = x => x * x * (3 - 2 * x);
+  const clamp = x => Math.min(1, Math.max(0, x));
+
+  function paint() {
+    if (!diagram) return;
+    const v = values[stage];
+    const [min, max] = ranges[stage];
+    const displayed = stage < 2 ? Math.round(v) + '°' : v.toFixed(stage === 2 ? 3 : 2);
+    const progress = (v - min) / (max - min);
+    const signal = Math.cos(v * Math.PI / 90);
+    const delta = Math.abs(signal) < .0001 ? '0' : (signal > 0 ? '+' : '−') + Math.abs(signal).toFixed(2);
+    const difference = diagram.tc(values[2]) - diagram.tc(.1);
+    const report = [
+      'Cu 3d (x² − y²)',
+      (delta === '0' ? words().node + '  ·  ' : '') + 'Δ / Δ₀ = ' + delta,
+      'B  ·  ' + (diagram.tc(values[2]) * 100).toFixed(1) + '% Tc,max',
+      Math.abs(difference) < .0001 ? words().together : (difference > 0 ? 'B' : 'A') + words().first
+    ][stage];
+    if (readout.textContent !== report) readout.textContent = report;
+    if (output.textContent !== displayed) {
+      output.textContent = displayed;
+      slider.value = String(v);
+      slider.setAttribute('aria-valuetext', displayed + ', ' + report);
+      slider.style.setProperty('--progress', (100 * progress) + '%');
+    }
+    map.style.setProperty('--stage-progress', String(playing ? Math.max(.02, elapsed / duration) : 1));
+    diagram.draw(stage, values, english());
+  }
+
+  function transport() {
+    setMotion(play, playing, playing ? words().pause : words().play);
+    details.setAttribute('aria-live', playing ? 'off' : 'polite');
+  }
+  function displayStage() {
+    const [name, heading, body, caption, label, hint, command] = words().stages[stage];
+    const [min, max, step] = ranges[stage];
+    map.dataset.visionStage = buttons[stage].dataset.visionSelect;
+    map.querySelector('[data-vision-number]').textContent = '0' + (stage + 1);
+    map.querySelector('[data-vision-stage-name]').textContent = name;
+    map.querySelector('[data-vision-heading]').textContent = heading;
+    map.querySelector('[data-vision-body]').textContent = body;
+    map.querySelector('[data-vision-caption]').textContent = caption;
+    parameter.querySelector('label').textContent = label;
+    map.querySelector('[data-vision-hint]').textContent = hint;
+    action.textContent = command;
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === stage)));
+    Object.assign(slider, {min, max, step});
+    output.textContent = '';
+    if (!diagram) still.src = 'assets/images/vision/loop-' + map.dataset.visionStage + '.webp';
+    transport();
+    paint();
+  }
+  function translate() {
+    const strings = words();
+    for (const el of document.querySelectorAll('[data-vision-copy]')) {
+      el.textContent = strings[el.dataset.visionCopy];
+    }
+    heroButton();
+    displayStage();
+  }
+
+  function changeStage(next) {
+    const transition = stage !== next && !reduced.matches && visible && diagram;
+    if (transition) {
+      previousArt?.remove();
+      previousArt = canvas.cloneNode(false);
+      previousArt.className = 'vision-outgoing';
+      previousArt.style.pointerEvents = 'none';
+      previousArt.getContext('2d').drawImage(canvas, 0, 0);
+      canvas.after(previousArt);
+      const old = previousArt;
+      old.animate([{opacity: 1}, {opacity: 0, transform: 'translateY(-10px)'}], {duration: 330, easing: 'ease-out'}).onfinish = () => old.remove();
+    }
+    stage = next;
+    elapsed = 0;
+    if (playing) guide();
+    displayStage();
+    if (transition) {
+      canvas.animate([{opacity: 0, transform: 'translateY(12px)'}, {opacity: 1, transform: 'none'}], {duration: 480, easing: 'ease-out'});
+      details.animate([{opacity: .08, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 400, easing: 'ease-out'});
+    }
+  }
+
+  // A and B are shared by the design and cooling figures. No measurements are
+  // synthesized. All temperatures are ratios to the maximum model transition.
+  function guide() {
+    const t = elapsed / duration;
+    const mix = (a, b, start, end) => a + (b - a) * ease(clamp((t - start) / (end - start)));
+    if (stage === 0) values[0] = 32 + 62 * ease(clamp(t / .93));
+    if (stage === 1) {
+      const quarter = Math.min(3, Math.floor(t * 4));
+      const phi = quarter * 90 + 45 * ease(clamp((t * 4 - quarter) * 2.6));
+      values[1] = phi + 45 * ease(clamp(((t * 4 - quarter) - .61) * 2.6));
+    }
+    if (stage === 2 && !manual) {
+      values[2] = Math.round((mix(.132,.242,0,.49) + mix(0,-.082,.55,.9)) * 1000) / 1000;
+    }
+    if (stage === 3) values[3] = mix(1.15,.2,.04,.94);
+  }
+  function tick(now) {
+    if (!lastFrame) lastFrame = now;
+    const delta = now - lastFrame;
+    if (delta >= 1000 / 30 - .5) {
+      elapsed += Math.min(120, delta);
+      lastFrame = now;
+      if (elapsed >= duration) changeStage((stage + 1) % buttons.length);
+      else { guide(); paint(); }
+    }
+    animation = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(animation);
+    lastFrame = 0;
+    if (visible && playing && !document.hidden) animation = requestAnimationFrame(tick);
+    transport();
+  }
+  function stop() {
+    playing = false;
+    sync();
+  }
+  function choose(value) {
+    if (playing) stop();
+    if (stage === 2) manual = true;
+    const [min,max,step] = ranges[stage];
+    const snapped = Math.round(value / step) * step;
+    values[stage] = Math.max(min, Math.min(max, snapped));
+    paint();
+  }
+  buttons.forEach((button, i) => {
+    button.addEventListener('click', () => { stop(); changeStage(i); });
+    button.addEventListener('keydown', e => {
+      if (!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return;
+      e.preventDefault();
+      const j = e.key === 'Home' ? 0 : e.key === 'End' ? 3 : (i + (e.key === 'ArrowRight' ? 1 : 3)) % 4;
+      buttons[j].focus({preventScroll: true});
+      buttons[j].click();
+    });
   });
-  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  render();
+  play.addEventListener('click', () => { playing = !playing; sync(); paint(); });
+  slider.addEventListener('input', () => choose(Number(slider.value)));
+  action.addEventListener('click', () => {
+    if (stage === 0) choose(32);
+    if (stage === 1) choose([45,135,225,315].find(x => x > values[1] + .01) ?? 45);
+    if (stage === 2) choose(.16);
+    if (stage === 3) choose((diagram.tc(.10) + diagram.tc(values[2])) / 2);
+  });
+
+  function move(event) {
+    const b = canvas.getBoundingClientRect();
+    const x = (event.clientX - b.left) / b.width;
+    const y = (event.clientY - b.top) / b.height;
+    if (stage === 0) {
+      const a = dragging.angle + (x - dragging.x) * 260;
+      choose(((a + 540) % 360) - 180);
+    } else choose(diagram.pick(stage, x, y));
+  }
+  canvas.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    const b = canvas.getBoundingClientRect();
+    dragging = {id: event.pointerId, x: (event.clientX - b.left) / b.width, angle: values[0]};
+    canvas.setPointerCapture(event.pointerId);
+    move(event);
+  });
+  canvas.addEventListener('pointermove', event => { if (dragging?.id === event.pointerId) move(event); });
+  canvas.addEventListener('lostpointercapture', () => { dragging = null; });
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) { heroOn = false; syncHero(); stop(); paint(); }
+  });
+  new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+  if (diagram) {
+    canvas.hidden = parameter.hidden = play.hidden = false;
+    still.hidden = true;
+    new ResizeObserver(() => {
+      if (canvas.clientWidth) { diagram.resize(); paint(); }
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .5;
+      sync();
+    }, {threshold: [0, .5]}).observe(canvas);
+    document.addEventListener('visibilitychange', sync);
+    // Give the reader time to adjust the parameter with keyboard controls.
+    slider.addEventListener('focus', () => { stop(); paint(); });
+  }
+  translate();
 })();

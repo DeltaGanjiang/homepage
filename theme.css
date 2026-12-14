@@ -117,36 +117,6 @@ html[data-theme="light"] body.team-page.site-v2 { background: #fff; }
 [data-theme="light"] .benchmark-row.is-ours .benchmark-track i { background: linear-gradient(90deg, #197963, #47a58b); }
 [data-theme="light"] .benchmark-track i { background: linear-gradient(90deg, #7d91ac, #a9b9ce); }
 
-/* Warm paper, muted mineral colours, and crisp linework on the light artboard. */
-[data-theme="light"] .egypt-artwork {
-  background: radial-gradient(ellipse at 30% 30%, #f5eddd80, transparent 65%), #fcfbf8;
-  border-color: #e4dfd4;
-}
-[data-theme="light"] .egypt-story { --egypt-gold: #87612a; }
-[data-theme="light"] #egypt-gold stop { stop-color: #9b743b; }
-[data-theme="light"] #egypt-gold stop[offset=".5"] { stop-color: #765425; }
-[data-theme="light"] #egypt-stone stop { stop-color: #e8dfcd; }
-[data-theme="light"] #egypt-stone stop[offset=".5"] { stop-color: #f8f2e6; }
-[data-theme="light"] #egypt-stone stop[offset="1"] { stop-color: #d4c7ad; }
-[data-theme="light"] #egypt-beam stop { stop-color: #368f80; }
-[data-theme="light"] .egypt-landscape { stroke: #9b835e; opacity: .24; }
-[data-theme="light"] .egypt-vessel [fill="#10212b"] { fill: #c7b899; }
-[data-theme="light"] .egypt-vessel [fill="#080f19"] { fill: #a18d69; }
-[data-theme="light"] .egypt-eye [fill="#dabb7c"],
-[data-theme="light"] .egypt-grains { fill: #a37b3d; }
-[data-theme="light"] .egypt-crystal [stroke="#70b1c1"],
-[data-theme="light"] .egypt-crystal [stroke="#75b9c6"] { stroke: #538c96; }
-[data-theme="light"] .egypt-crystal [fill="#88c9d3"] { fill: #6eaaa9; stroke: #fcfbf8; }
-[data-theme="light"] .egypt-crystal [fill="#e3c181"] { fill: #b79252; }
-[data-theme="light"] .egypt-scan [stroke="#90e4d2"] { stroke: #368f80; }
-[data-theme="light"] .egypt-trace [stroke="#253340"] { stroke: #dce2df; }
-[data-theme="light"] .egypt-trace [stroke="#44504e"] { stroke: #a4b2ae; }
-[data-theme="light"] .egypt-measured { stroke: #536678; }
-[data-theme="light"] #egypt-feature-traces [stroke="#76a9ff"] { stroke: #3975c6; }
-[data-theme="light"] #egypt-feature-traces [stroke="#77f6d2"] { stroke: #16876f; }
-[data-theme="light"] #egypt-feature-traces [stroke="#ffab91"] { stroke: #b75a39; }
-[data-theme="light"] #egypt-feature-traces [stroke="#c7df8d"] { stroke: #7a741e; }
-[data-theme="light"] #egypt-feature-traces [stroke="#b889ff"] { stroke: #8053ae; }
 [data-theme="light"] .globe-user-key { background: #c34f5c; box-shadow: 0 0 0 3px #c34f5c12; }
 [data-theme="light"] .globe-place-key { background: #507d99; }
 [data-theme="light"] .global-places button[aria-pressed="true"] { background: #edf5f0; border-color: #b3cfc3; }

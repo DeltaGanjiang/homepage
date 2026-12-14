@@ -4,23 +4,9 @@
   border-top: 1px solid var(--line);
 }
 
-.hardware-home-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px 32px;
-  margin-bottom: clamp(20px, 2.5vw, 36px);
-}
-.hardware-home-heading .eyebrow { margin: 0 0 10px; }
-.hardware-home-heading h2 { margin: 0; color: var(--ink); font: 500 clamp(30px, 3.6vw, 54px)/1.18 var(--display); }
-.hardware-home-intro { max-width: 70ch; margin: 14px 0 0; color: var(--muted); line-height: 1.8; }
-.hardware-home-heading .text-link { gap: 8px; color: var(--theme-green, #a5e7cb); font-size: 14px; }
-
-.hardware-home-media { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: clamp(18px, 2.4vw, 36px); }
-.hardware-home-media figure { min-width: 0; margin: 0; }
-.hardware-home-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 5px; background: #101b20; }
-
+.hardware-home-data { margin-top: 12px; border-bottom: 1px solid var(--line); }
+.hardware-home-data summary { padding: 10px 0 14px; color: var(--muted); cursor: pointer; font-size: 14px; }
+.hardware-home-study { max-width: 760px; margin: 0 auto 24px; }
 .hardware-home-study { padding: clamp(16px, 2vw, 28px); border: 1px solid #c6d7cf; border-radius: 5px; background: #f3f7f3; color: #163c33; }
 .hardware-home-study figcaption { font: 550 clamp(18px, 1.5vw, 24px)/1.35 var(--display); }
 .hardware-home-study p, .hardware-home-ratios dt { margin: 5px 0 0; color: #415d54; font-size: 13px; line-height: 1.5; }
@@ -31,7 +17,3 @@
 .hardware-home-ratios dd { margin: 0; color: #087768; font: 600 20px/1.35 var(--mono); }
 .hardware-home-ratios div + div dd { color: #90562b; }
 .hardware-home-study a { color: #165d4c; font-size: 14px; text-underline-offset: 3px; }
-
-@media (max-width: 800px) {
-  .hardware-home-media { grid-template-columns: minmax(0, 1fr); }
-}

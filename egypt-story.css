@@ -1,16 +1,158 @@
 /* Egyptian material history: gold artifacts meet the site's cool XRD palette. */
-.egypt-eye-mark{width:47px;height:23px;fill:none;stroke:var(--theme-gold, #d1af74);stroke-width:2;flex:none}
-.site-v2 .egypt-story{--egypt-gold:var(--theme-gold, #dec08a);padding:65px 0 72px;border-top:1px solid var(--theme-border, #3a3a38)}
+.site-v2 .egypt-story{--egypt-gold:var(--theme-gold, #dec08a);padding:65px 0 72px;border-top:1px solid var(--theme-border, #3a3a38);scroll-margin-top:0}
 .egypt-feature{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:8%}
-.egypt-artwork{min-width:0;margin:0;background:radial-gradient(ellipse at 25% 35%,#342b191c,transparent 70%),var(--theme-surface, #0a101b);border:1px solid var(--theme-border, #353b3f)}
-.egypt-artwork-heading{display:flex;justify-content:space-between;gap:12px;margin:22px 25px 0;color:var(--theme-muted, #aeb5bb);font:9px/1.5 var(--mono);letter-spacing:.06em}
-.egypt-artwork-heading>span:last-child{color:var(--egypt-gold);font-family:var(--sans);letter-spacing:0}
-.egypt-scene{display:block;width:100%;height:auto;overflow:hidden}
-.egypt-landscape{opacity:.17;stroke-width:1}
-.egypt-scene-labels{fill:var(--theme-muted, #a4b0bb);font:11px var(--sans);letter-spacing:.04em}
-.egypt-artwork-caption{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 25px;padding:15px 0 17px;border-top:1px solid var(--theme-border, #2b353e);color:var(--theme-subtle, #8795a4);font-size:10px;line-height:1.7}
-#egypt-motion{flex:none;padding:5px 0 5px 10px;background:transparent;border:0;color:var(--theme-muted, #d3bb90);font:11px var(--sans);cursor:pointer}
-#egypt-motion:hover{color:var(--theme-gold, #ffe0a7)}
+/* Three square plates share a fixed, dark photographic surface in both themes. */
+.egypt-artwork {
+  position:relative;
+  isolation:isolate;
+  container-type:inline-size;
+  overflow:hidden;
+  width:100%;
+  min-width:0;
+  margin:0;
+  aspect-ratio:1;
+  background:#040811;
+  color:#fff8ea;
+}
+.egypt-scene,
+.egypt-scene > *,
+.egypt-scene img,
+.egypt-scene canvas {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+}
+.egypt-scene { pointer-events:none; }
+.egypt-scene :is(.egypt-kohl,.egypt-minerals,.egypt-diffraction) { transition:opacity .85s ease; }
+.egypt-minerals,
+.egypt-diffraction,
+.egypt-story:is([data-stage="1"],[data-stage="2"]) .egypt-kohl { opacity:0; }
+.egypt-story[data-stage="1"] .egypt-minerals,
+.egypt-story[data-stage="2"] .egypt-diffraction { opacity:1; }
+.egypt-scene.is-missing :is(.egypt-composition,.egypt-diffraction) { display:none; }
+.egypt-story .egypt-scene.is-missing .egypt-minerals { opacity:1; }
+.egypt-scene .egypt-shade {
+  left:-100%;
+  width:300%;
+  opacity:0;
+  background:linear-gradient(114deg,#00021275 26%,#07091c47 38%,transparent 48% 52%,#08091857 62%,#00031182 73%);
+}
+#egypt-light { mix-blend-mode:screen; }
+.egypt-artwork::after {
+  content:"";
+  position:absolute;
+  inset:68% 0 0;
+  pointer-events:none;
+  background:linear-gradient(transparent,rgba(3,6,12,.24) 38%,rgba(3,6,12,.9));
+}
+.egypt-artwork-caption {
+  position:absolute;
+  z-index:1;
+  inset:auto 5.6% 5.4%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  text-shadow:0 1px 8px #0008;
+}
+.egypt-plate-title {
+  display:block;
+  font:italic 400 clamp(26px,6.9cqi,48px)/1.04 "Iowan Old Style",Baskerville,Georgia,serif;
+  letter-spacing:-.025em;
+}
+.egypt-plate-note {
+  display:block;
+  margin-top:1.45cqi;
+  font:400 clamp(11px,2.05cqi,14px)/1.5 var(--sans);
+  color:#e0d7c6;
+  letter-spacing:.02em;
+}
+#egypt-motion {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:clamp(44px,7.4cqi,52px);
+  aspect-ratio:1;
+  padding:0;
+  cursor:pointer;
+  color:inherit;
+  border:1px solid #ffefd68c;
+  border-radius:50%;
+  background:#05091352;
+  transition:background .25s,border-color .25s;
+}
+#egypt-motion:hover { background:#c8a77436; border-color:#ffe9bb; }
+#egypt-motion:focus-visible { outline-color:#ffe6b3; }
+#egypt-motion[data-playing="true"] .egypt-play,
+#egypt-motion[data-playing="false"] .egypt-pause { display:none; }
+
+/* A specimen on the left, its measured composition on the right. */
+.egypt-composition {
+  position:absolute;
+  inset:12% 6% 21% 55%;
+  display:flex;
+  flex-direction:column;
+  font-variant-numeric:tabular-nums;
+}
+.egypt-composition > span {
+  color:#debf8b;
+  font:500 clamp(11px,2.1cqi,14px)/1.5 var(--sans);
+  letter-spacing:.08em;
+  margin-bottom:1.5cqi;
+}
+.egypt-composition ul {
+  list-style:none;
+  display:grid;
+  grid-auto-rows:1fr;
+  flex:1;
+  margin:0;
+  padding:0;
+}
+.egypt-composition li {
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-content:center;
+  align-items:baseline;
+  border-top:1px solid #d8dfed33;
+  font:450 clamp(11px,3.3cqi,18px)/1.4 var(--sans);
+  opacity:0;
+  transform:translateY(6px);
+  transition:opacity .4s,transform .4s;
+}
+.egypt-story[data-stage="1"] .egypt-composition li {
+  opacity:1;
+  transform:none;
+  transition-delay:calc(.12s + var(--order) * .1s);
+}
+.egypt-composition b { font-weight:450; color:#f5d9a8; }
+.egypt-composition small {
+  grid-column:1/-1;
+  color:#b3bac6;
+  font:400 clamp(10px,2.25cqi,14px)/1.45 var(--sans);
+  letter-spacing:.03em;
+}
+.egypt-axis {
+  position:absolute;
+  left:6%;
+  right:6%;
+  top:74%;
+  display:flex;
+  justify-content:space-between;
+  color:#d8dce2;
+  font:400 clamp(10px,2.1cqi,14px)/1.4 var(--mono);
+}
+@container (max-width:390px) {
+  .egypt-composition { inset:8% 5% 24% 54%; text-shadow:0 1px 5px #000; }
+  .egypt-composition li:lang(en) { font-size:clamp(10px,3.05cqi,12px); }
+  .egypt-plate-note { letter-spacing:0; }
+}
+@container (max-width:330px) {
+  .egypt-artwork-caption { inset:auto 5% 4%; gap:8px; }
+  .egypt-plate-title { font-size:23px; }
+  .egypt-plate-note { font-size:10px; }
+}
 .site-v2 .egypt-editorial .eyebrow{color:var(--egypt-gold);font-size:12px;margin:0 0 24px}
 .site-v2 #egypt-story-title{margin:0 0 25px;font:450 clamp(32px,3.5vw,52px)/1.35 var(--display);letter-spacing:-.04em;color:var(--theme-text, #e9edf2)}
 #egypt-story-title em{color:var(--egypt-gold);font-weight:450;font-style:normal}
@@ -41,51 +183,36 @@
 .egypt-sources{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 17px;margin:27px 0 0;color:var(--theme-subtle, #7f90a6);font-size:10px;line-height:1.8}
 .egypt-sources a{color:var(--theme-muted, #a5b0bc);text-decoration-color:#475260;text-underline-offset:4px}
 .egypt-sources a:hover{color:var(--egypt-gold)}
-/* Each chapter brings one scale into focus. All illustrations remain legible. */
-.egypt-relic,.egypt-crystal,.egypt-trace{transition:opacity 1s}
-.egypt-story[data-stage="0"] .egypt-crystal{opacity:.48}
-.egypt-story[data-stage="0"] .egypt-trace{opacity:.5}
-.egypt-story[data-stage="1"] .egypt-relic{opacity:.65}
-.egypt-story[data-stage="1"] .egypt-trace{opacity:.65}
-.egypt-story[data-stage="2"] .egypt-relic{opacity:.6}
-.egypt-grains circle{animation:egypt-grain 4.8s ease-in-out infinite;animation-delay:calc(var(--grain) * -.48s)}
-.egypt-orbit{transform-origin:490px 249px;animation:egypt-orbit 60s linear infinite}
-.egypt-scan{animation:egypt-scan 5s ease-in-out infinite}
-.egypt-ink{stroke-dasharray:1;stroke-dashoffset:0;animation:egypt-ink 15s ease-in-out infinite}
-.egypt-measured{stroke-dasharray:1;stroke-dashoffset:0;animation:egypt-measurement 15s ease-in-out infinite}
-.egypt-story:not(.is-running) :is(.egypt-grains circle,.egypt-orbit,.egypt-scan,.egypt-ink,.egypt-measured){animation-play-state:paused}
-@keyframes egypt-grain{0%,100%{transform:translate(-8px,6px);opacity:.2}50%{transform:translate(10px,-6px);opacity:1}}
-@keyframes egypt-orbit{to{transform:rotate(360deg)}}
-@keyframes egypt-scan{0%,100%{transform:translateY(0);opacity:0}15%,80%{opacity:.8}90%{transform:translateY(122px);opacity:0}}
-@keyframes egypt-ink{0%{stroke-dashoffset:1;opacity:.3}22%,100%{stroke-dashoffset:0;opacity:1}}
-@keyframes egypt-measurement{0%,62%{stroke-dashoffset:0;opacity:.55}65%{stroke-dashoffset:1;opacity:.9}94%,100%{stroke-dashoffset:0;opacity:1}}
 @media(min-width:1600px){.egypt-feature{gap:9%;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 @media(max-width:1100px){
  .egypt-feature{gap:5%;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
- .egypt-artwork-heading{margin:17px 18px 0;font-size:8px}
- .egypt-artwork-caption{margin:0 18px;align-items:flex-start;font-size:9px}
+
  .site-v2 #egypt-story-title{font-size:clamp(31px,3.8vw,43px)}
  .egypt-lead{font-size:13px}.egypt-chapters{margin-top:24px;gap:9px}.egypt-value-grid article{padding-right:20px;padding-left:20px}
 }
 @media(max-width:800px){
  .site-v2 .egypt-story{padding:48px 0 50px}
- .egypt-feature{grid-template-columns:1fr;gap:28px}
- .egypt-editorial{grid-row:1}
+ .egypt-feature{grid-template-columns:minmax(0,1fr);gap:0}
+ .egypt-editorial{display:contents}
  .site-v2 .egypt-editorial .eyebrow{margin-bottom:17px;font-size:11px}
  .site-v2 #egypt-story-title{font-size:clamp(34px,6.2vw,47px);line-height:1.3;margin-bottom:18px}
  .egypt-lead,.egypt-analysis-link,.egypt-stage-caption{max-width:none}
  .egypt-chapters{margin-top:22px}.egypt-chapters span{display:inline;margin-right:10px}
  .egypt-stage-caption{min-height:3.7em;margin:14px 0 4px}
- .egypt-artwork{width:100%;max-width:600px;justify-self:center}
- .egypt-artwork-heading{font-size:9px}.egypt-artwork-caption{font-size:10px}
+ .egypt-artwork{grid-row:4;max-width:600px;margin-top:22px;justify-self:center}
+
  .egypt-value-heading{margin-top:32px}.egypt-value-heading p{font-size:14px}
  .egypt-value-grid{grid-template-columns:1fr}
  .egypt-value-grid article,.egypt-value-grid article:first-child,.egypt-value-grid article:last-child{display:grid;grid-template-columns:30px minmax(0,1fr);gap:5px 10px;padding:19px 0;border:0;border-bottom:1px solid var(--theme-border, #29333f)}
  .egypt-value-grid article>span{padding-top:5px}.egypt-value-grid h3{margin:0;font-size:16px}.egypt-value-grid p{grid-column:2}
  .egypt-sources{gap:7px 14px;margin-top:19px}.egypt-sources>span:last-child{flex-basis:100%}
 }
-@media(max-width:380px){.egypt-artwork-heading{font-size:8px}.egypt-chapters b{font-size:11px}.egypt-value-heading>span{font-size:8px}.egypt-artwork-caption{gap:8px;font-size:9px}}
+@media(max-width:440px){
+ .egypt-chapters:lang(en) span{display:block;margin:0 0 4px}
+ .egypt-stage-caption:lang(en){min-height:5.55em}
+}
+@media(max-width:380px){.egypt-chapters b{font-size:11px}.egypt-value-heading>span{font-size:8px}}
 @media(prefers-reduced-motion:reduce){
- .egypt-story :is(.egypt-grains circle,.egypt-orbit,.egypt-scan,.egypt-ink,.egypt-measured){animation:none!important}
- .egypt-scan{display:none}.egypt-relic,.egypt-crystal,.egypt-trace,.egypt-analysis-link{transition:none}
+ .egypt-scene :is(.egypt-kohl,.egypt-minerals,.egypt-diffraction),.egypt-story .egypt-composition li,#egypt-motion,.egypt-analysis-link{transition:none}
+ .egypt-story[data-stage="1"] .egypt-composition li{transition-delay:0s}
 }
