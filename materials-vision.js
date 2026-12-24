@@ -94,6 +94,36 @@
     syncHero();
   }, { threshold: [0, .15] }).observe(hero);
   document.addEventListener('visibilitychange', syncHero);
+
+  // Load the film only on reaching GanJiang. Respect pauses made with the native controls.
+  const film = document.querySelector('.hero-frontier video');
+  if (film) {
+    let inView = false;
+    let resume = automatic();
+    function syncFilm() {
+      if (!inView || document.hidden) {
+        if (!film.paused) {
+          resume = film.muted && automatic();
+          film.pause();
+        }
+      } else if (resume) {
+        resume = false;
+        film.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ });
+      }
+    }
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .15;
+      syncFilm();
+    }, { threshold: .15 }).observe(film);
+    document.addEventListener('visibilitychange', syncFilm);
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) {
+        resume = false;
+        if (film.muted) film.pause();
+      }
+    });
+  }
+
   const context = canvas.getContext('2d');
   const diagram = context && typeof CuprateFigure === 'function' ? new CuprateFigure(context) : null;
   const values = [32, 45, .16, .85];

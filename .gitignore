@@ -40,6 +40,8 @@ venv/
 # Website playback assets: homepage explainer, download film, team preview and full film.
 # All intermediate videos and production inputs in this directory stay local.
 /assets/video/*
+!/assets/video/ganjiang-beyond-the-screen.mp4
+!/assets/video/ganjiang-beyond-the-screen-*.vtt
 !/assets/video/ganjiang-agent-promo.mp4
 !/assets/video/ganjiang-agent-promo-poster.jpg
 !/assets/video/ganjiang-inside-matter-58s-en.mp4

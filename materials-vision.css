@@ -1,13 +1,19 @@
 /* GanJiang product homepage with the broader 物演 scientific framework. */
-.hero-frontier { position: relative; display: block; min-width: 0; align-self: stretch; min-height: 430px; overflow: hidden; border-radius: 4px; background: #08151a; color: #f0f7f8; text-decoration: none; }
-.hero-frontier > img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.65,.3,1); }
-.hero-frontier:hover > img { transform: scale(1.04); }
-.hero-frontier::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #061016e8); }
-.hero-frontier-caption { position: absolute; z-index: 1; inset: auto 28px 26px; display: grid; gap: 10px; }
-.hero-frontier-caption > span { font: 400 12px/1.6 var(--mono); letter-spacing: .04em; }
-.hero-frontier-caption > strong { font-size: 22px; line-height: 1.5; font-weight: 450; }
-.site-v2 #hero-title { font-size: clamp(42px, 4.7vw, 68px); }
-html[lang="en"] .site-v2 #hero-title { font-size: clamp(36px, 3.6vw, 54px); }
+.hero-frontier { min-width: 0; margin: 0; }
+.hero-frontier > video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 4px; background: #08151a; }
+.hero-frontier figcaption { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; margin-top: 4px; container-type: inline-size; }
+.hero-frontier figcaption > span { font: 400 12px/1.6 var(--mono); letter-spacing: .04em; color: var(--theme-muted, #acb8cb); }
+.hero-frontier-youtube { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; color: inherit; font-size: 12px; text-decoration: none; }
+.hero-frontier-youtube:hover { color: var(--theme-green, #9ff9e2); }
+.hero-frontier-youtube:focus-visible { outline: 2px solid var(--theme-border-accent, #77f6d2); outline-offset: 2px; }
+.hero-frontier-caption { grid-column: 1 / -1; color: inherit; text-decoration: none; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.5; font-weight: 450; }
+.hero-frontier-caption:hover { text-decoration: underline; text-underline-offset: 4px; }
+@container (max-width: 410px) {
+  .hero-frontier-youtube span { display: none; }
+  .hero-frontier figcaption > span { font-size: clamp(10px, 3.3cqi, 12px); }
+}
+.site-v2 #hero-title { font-size: min(12.8cqi, clamp(42px, 4.7vw, 68px)); }
+html[lang="en"] .site-v2 #hero-title { font-size: min(9.3cqi, clamp(36px, 3.6vw, 54px)); }
 html[lang="zh-CN"] .site-v2 .hero-text { max-width: 42em; white-space: normal; text-wrap: pretty; }
 .materials-vision {
   --midnight: #060911;
@@ -320,7 +326,7 @@ html[lang="zh-CN"] .site-v2 .hero-text { max-width: 42em; white-space: normal; t
   .vision-parameter .vision-tools { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-frontier > img, .materials-vision *, .materials-vision *::before, .materials-vision *::after { transition: none; }
+  .materials-vision *, .materials-vision *::before, .materials-vision *::after { transition: none; }
 }
 @media (forced-colors: active) {
   .vision-cover h1 span + span { -webkit-text-fill-color: currentColor; }
