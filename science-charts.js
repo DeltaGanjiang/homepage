@@ -74,25 +74,140 @@ window.addEventListener('egyptdataready',initEgyptChart,{once:true});
 initEgyptChart();
 
 (() => {
-  const root=document.querySelector('#benchmarks'),data=window.benchmarkData;if(!root||!data)return;
-  const $=s=>root.querySelector(s);let dataset=0;
-  const copy={zh:{eyebrow:'DeltaXRDbench',title:'物相识别评测',intro:'从模拟图谱到真实实验，在相同任务与输入条件下，查看干将与各基线的识别表现。',metricLabel:'任务 / 指标',inputLabel:'输入条件',higher:'越高越好',lead:'领先当前最强基线',pp:'个百分点',methodTitle:'数据来源与评测口径',metrics:['单相 · Top-1','多相 · F1','多相 · 完整相集'],conditions:['仅 XRD','XRD + 组成信息'],single:'Top-1 准确率',multiF1:'样本宏平均 F1',multiExact:'完整相集恢复率',simulated:'模拟图谱',experimental:'实验图谱',samples:'样本',mixtures:'混合样本 / 3 个固定随机种子的均值',methodSingle:'Top-1：首位候选的结构匹配准确率。表中 MP500 / RRUFF / opXRD 的名义规模为 10,000 / 944 / 654；各方法按其声明的评测子集计分，PXRDGen-Flow 在 RRUFF 与 opXRD 使用满足 ≤100 原子限制的子集。空缺或无效输出计零。AutoXRD 使用固定的 GanJiang 候选库；生成模型沿用预训练权重。',methodMulti:'每个数据集包含 1,000 个隐藏混合样本，结果为三个固定随机种子的均值。完整相集恢复要求所有物相匹配；F1 为样本宏平均，空缺输出计失败。有组成信息时，AutoXRD 和干将直接获得参考组成；AutoAnalyzer 和 SimonnetCNN 用各相参考组成后筛选冻结的预测。',oracle:'组成条件使用参考组成（oracle），不是模型自行预测的组成。'},en:{eyebrow:'DeltaXRDbench',title:'Phase identification benchmarks',intro:'From simulated patterns to experimental data. Compare GanJiang with the baselines under the same task and input condition.',metricLabel:'Task / metric',inputLabel:'Input condition',higher:'Higher is better',lead:'Ahead of the strongest baseline here',pp:'percentage points',methodTitle:'Sources and evaluation protocol',metrics:['Single phase · Top-1','Multiphase · F1','Multiphase · Exact set'],conditions:['XRD only','XRD + composition'],single:'Top-1 accuracy',multiF1:'Sample-macro F1',multiExact:'Exact phase-set recovery',simulated:'Simulated patterns',experimental:'Experimental patterns',samples:'samples',mixtures:'mixtures / mean of 3 fixed seeds',methodSingle:'Top-1 measures structural matching of the first candidate. Nominal sizes for MP500 / RRUFF / opXRD are 10,000 / 944 / 654; methods are scored on their declared subsets. PXRDGen-Flow uses ≤100-atom subsets for RRUFF and opXRD. Missing or invalid outputs score zero. AutoXRD uses a fixed GanJiang candidate library; generative models use existing pretrained checkpoints.',methodMulti:'Each dataset contains 1,000 hidden mixtures; results are means over three fixed random seeds. Exact-set recovery requires all phases to match; F1 is a sample-wise macro average. Missing predictions count as failures. With composition, AutoXRD and GanJiang receive oracle composition at inference; AutoAnalyzer and SimonnetCNN use oracle per-phase composition to post-filter frozen predictions.',oracle:'The composition condition supplies oracle reference composition, not predicted composition.'}};
-  function draw(){
-    const lang=document.documentElement.lang==='en'?'en':'zh',c=copy[lang];const metric=$('#benchmark-metric').value,condition=Number($('#benchmark-condition').value);
-    root.querySelectorAll('[data-bench-copy]').forEach(el=>el.textContent=c[el.dataset.benchCopy]);
-    [...$('#benchmark-metric').options].forEach((o,i)=>o.textContent=c.metrics[i]);[...$('#benchmark-condition').options].forEach((o,i)=>o.textContent=c.conditions[i]);
-    const entries=Object.entries(data[metric]).map(([name,v])=>({name:/^Gan\s*Jiang$/i.test(name)?'GanJiang':name,value:v[condition][dataset]})).sort((a,b)=>b.value-a.value);
-    const ours=entries.find(e=>e.name==='GanJiang'),best=entries.find(e=>e.name!=='GanJiang');
-    $('#benchmark-chart-title').textContent=`${data.datasets[dataset]} / ${c[metric]}`;
-    const chart=$('#benchmark-bars');chart.replaceChildren();chart.setAttribute('aria-label',`${data.datasets[dataset]}, ${c[metric]}, ${c.conditions[condition]}: `+entries.map(e=>`${e.name} ${e.value.toFixed(2)}%`).join('; '));
-    entries.forEach(e=>{const row=document.createElement('div');row.className='benchmark-row'+(e.name==='GanJiang'?' is-ours':'');row.innerHTML=`<span>${e.name}</span><div class="benchmark-track"><i style="width:${e.value}%"></i></div><b>${e.value.toFixed(2)}<small>%</small></b>`;chart.append(row);});
-    $('#benchmark-gain').textContent='+'+(ours.value-best.value).toFixed(2);$('#benchmark-score').textContent=ours.value.toFixed(2)+'%';$('#benchmark-comparison').textContent=`${c[metric]} · ${c.conditions[condition]}\nvs. ${best.name} (${best.value.toFixed(2)}%)`;
-    const n=metric==='single'?[10000,944,654][dataset]:1000;
-    $('#benchmark-context').textContent=`${dataset===0?c.simulated:c.experimental} · N = ${n.toLocaleString('en-US')} ${metric==='single'?c.samples:c.mixtures}`;
-    $('#benchmark-method-text').textContent=(metric==='single'?c.methodSingle:c.methodMulti)+(condition?' '+c.oracle:'');
-    root.querySelectorAll('[data-bench-dataset]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.benchDataset)===dataset)));
+  const root = document.querySelector('#benchmarks');
+  const data = window.benchmarkData;
+  if (!root || !data) return;
+
+  const $ = selector => root.querySelector(selector);
+  const metricSelect = $('#benchmark-metric');
+  const conditionSelect = $('#benchmark-condition');
+  const datasets = root.querySelectorAll('[data-bench-dataset]');
+  let dataset = 0;
+
+  const copy = {
+    zh: {
+      eyebrow: 'DeltaXRDbench', title: '物相识别评测',
+      intro: '从模拟图谱到真实实验，在相同任务与输入条件下，查看干将与各基线的识别表现。',
+      datasetLabel: '数据集', metricLabel: '任务 / 指标', inputLabel: '输入条件',
+      conditions: ['仅 XRD', 'XRD + 组成信息'], higher: '越高越好', coverage: '非空预测占比',
+      ahead: '领先最强基线', tied: '与最强基线持平', gap: '与最强基线的分差', pp: '个百分点',
+      single: '单相', multi: '多相',
+      metrics: {
+        single: ['Top-1', 'Top-1 准确率', '首位候选结构与参考结构匹配的样本占比。'],
+        singleTop3: ['Top-3', 'Top-3 准确率', '前三个候选中至少有一个结构与参考结构匹配的样本占比。'],
+        singleTop5: ['Top-5', 'Top-5 准确率', '前五个候选中至少有一个结构与参考结构匹配的样本占比。'],
+        singleMRR5: ['MRR@5', 'MRR@5', '取首个正确结构排名的倒数，再对所有样本求平均。前五名均未命中时计零。'],
+        multiF1: ['F1', '样本宏平均 F1', '先按每个混合样本的精确率和召回率计算 F1，再对所有样本求平均。'],
+        multiExact: ['完整相集', '完整相集恢复率', '预测相集与参考相集完全匹配的样本占比，要求既无遗漏也无多报。'],
+        multiPrecision: ['精确率', '平均精确率', '对每个样本，计算预测物相中与参考物相匹配的比例，再对样本求平均。'],
+        multiRecall: ['召回率', '平均召回率', '对每个样本，计算参考物相中被正确识别的比例，再对样本求平均。'],
+        multiCoverage: ['覆盖率', '覆盖率', '至少返回一个有效预测物相的样本占比。覆盖率不衡量预测是否正确。']
+      },
+      simulated: '模拟图谱', experimental: '实验图谱',
+      samples: '个样本', mixtures: '个混合样本 / 轮 · 3 个随机种子的均值',
+      methodTitle: '数据来源与评测口径 · 补充表',
+      methodSingle: '使用 ganjiang.db 进行结构匹配。缺失或无效的预测计零。干将的得分为多次运行的均值。',
+      versions: ['仅输入 XRD 时使用干将初始版。三种生成模型均使用 Uni-3DAR 预测的元素。', '提供参考组成时使用干将 V0.2.0。'],
+      subset: 'PXRDGen（PXRDGen-Flow）只评测每个结构不超过 100 个原子的样本。XtalNet 指 XtalNet-HMOF100。',
+      methodMulti: '用同一数据集的两条或三条单相图谱合成混合样本，按 ganjiang.db 中的结构一一匹配。空预测计零。每轮先对样本求平均，再对三个随机种子的结果等权平均。',
+      composition: '干将和 AutoXRD 在推断时获得混合物的元素列表。AutoAnalyzer 和 S-CNN 使用各相的参考最简化学式筛选已有预测。'
+    },
+    en: {
+      eyebrow: 'DeltaXRDbench', title: 'Phase identification benchmarks',
+      intro: 'Compare GanJiang with the baselines on simulated and experimental patterns under the same task and input condition.',
+      datasetLabel: 'Dataset', metricLabel: 'Task / metric', inputLabel: 'Input condition',
+      conditions: ['XRD only', 'XRD + composition'], higher: 'Higher is better', coverage: 'Non-empty predictions',
+      ahead: 'Ahead of the best baseline', tied: 'Tied with the best baseline', gap: 'Difference vs. the best baseline', pp: 'percentage points',
+      single: 'Single phase', multi: 'Multiphase',
+      metrics: {
+        single: ['Top-1', 'Top-1 accuracy', 'The percentage of samples whose first candidate matches the reference structure.'],
+        singleTop3: ['Top-3', 'Top-3 accuracy', 'The percentage of samples with a matching structure among the first three candidates.'],
+        singleTop5: ['Top-5', 'Top-5 accuracy', 'The percentage of samples with a matching structure among the first five candidates.'],
+        singleMRR5: ['MRR@5', 'MRR@5', 'The mean reciprocal rank of the first correct structure, with zero for samples with no match in the top five.'],
+        multiF1: ['F1', 'Sample-macro F1', 'F1 is calculated from precision and recall for each mixture before averaging across mixtures.'],
+        multiExact: ['Exact set', 'Exact phase-set recovery', 'The percentage of mixtures for which all phases are identified with no missing or extra phases.'],
+        multiPrecision: ['Precision', 'Mean precision', 'The fraction of predicted phases that match reference phases, averaged over mixtures.'],
+        multiRecall: ['Recall', 'Mean recall', 'The fraction of reference phases correctly identified, averaged over mixtures.'],
+        multiCoverage: ['Coverage', 'Coverage', 'The percentage of mixtures with at least one valid predicted phase, regardless of correctness.']
+      },
+      simulated: 'Simulated patterns', experimental: 'Experimental patterns',
+      samples: 'samples', mixtures: 'mixtures per run · mean over 3 seeds',
+      methodTitle: 'Sources and evaluation protocol · Supplementary Table',
+      methodSingle: 'Structures are matched using ganjiang.db. Missing or invalid predictions score zero. GanJiang scores are averages across runs.',
+      versions: ['The XRD-only results use the initial GanJiang version. All three generative models use elements predicted by Uni-3DAR.', 'With reference composition supplied, the results use GanJiang V0.2.0.'],
+      subset: 'PXRDGen (PXRDGen-Flow) is limited to structures with at most 100 atoms. XtalNet denotes XtalNet-HMOF100.',
+      methodMulti: 'Mixtures combine two or three single-phase patterns from the same dataset. Structures are matched one to one using ganjiang.db. Empty predictions score zero. Scores are averaged over mixtures, then equally over three seeds.',
+      composition: 'GanJiang and AutoXRD receive the elements in the mixture during inference. AutoAnalyzer and S-CNN use the reference reduced formula of each phase to filter fixed predictions.'
+    }
+  };
+
+  function draw() {
+    const c = copy[document.documentElement.lang === 'en' ? 'en' : 'zh'];
+    const metric = metricSelect.value;
+    const single = metric.startsWith('single');
+    const condition = Number(conditionSelect.value);
+    const [, title, definition] = c.metrics[metric];
+    const cohort = data.datasets[dataset];
+    root.querySelectorAll('[data-bench-copy]').forEach(el => el.textContent = c[el.dataset.benchCopy]);
+    $('.science-switch').setAttribute('aria-label', c.datasetLabel);
+    datasets.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.benchDataset) === dataset)));
+    for (const option of metricSelect.options) {
+      const task = option.value.startsWith('single') ? c.single : c.multi;
+      option.textContent = `${task} · ${c.metrics[option.value][0]}`;
+    }
+    for (const option of conditionSelect.options) option.textContent = c.conditions[option.value];
+
+    // Each row lists diffraction-only scores, then composition-supplied scores, in dataset order.
+    const entries = Object.entries(data[metric]).map(([name, scores]) => ({
+      name: name === 'Gan Jiang' ? 'GanJiang' : name,
+      value: scores[condition][dataset]
+    })).sort((a, b) => b.value - a.value);
+    const ours = entries.find(entry => entry.name === 'GanJiang');
+    const baselines = entries.filter(entry => entry !== ours);
+    const best = baselines[0].value;
+    const bestNames = baselines.filter(entry => entry.value === best).map(entry => entry.name).join(' / ');
+    const difference = ours.value - best;
+    $('#benchmark-chart-title').textContent = `${cohort} / ${title}`;
+    $('#benchmark-annotation').textContent = metric === 'multiCoverage' ? c.coverage : c.higher;
+    const chart = $('#benchmark-bars');
+    chart.replaceChildren();
+    chart.setAttribute('aria-label', [cohort, title, c.conditions[condition], ...entries.map(e => `${e.name} ${e.value.toFixed(2)}%`)].join(', '));
+    for (const entry of entries) {
+      const row = document.createElement('div');
+      row.className = 'benchmark-row' + (entry === ours ? ' is-ours' : '');
+      row.innerHTML = `<span>${entry.name}</span><div class="benchmark-track"><i style="width:${entry.value}%"></i></div><b>${entry.value.toFixed(2)}<small>%</small></b>`;
+      chart.append(row);
+    }
+    $('#benchmark-lead').textContent = difference > 0 ? c.ahead : difference === 0 ? c.tied : c.gap;
+    $('#benchmark-gain').textContent = (difference > 0 ? '+' : '') + difference.toFixed(2);
+    $('#benchmark-score').textContent = ours.value.toFixed(2) + '%';
+    $('#benchmark-comparison').textContent = `${title} · ${c.conditions[condition]}\nvs. ${bestNames} (${best.toFixed(2)}%)`;
+
+    const count = single ? data.singleCounts[dataset] : data.mixturesPerRun;
+    const context = [dataset === 0 ? c.simulated : c.experimental, `N = ${count.toLocaleString('en-US')} ${single ? c.samples : c.mixtures}`];
+    if (single && data.pxrdGenCounts[dataset] !== count) context.push(`PXRDGen N = ${data.pxrdGenCounts[dataset]}`);
+    $('#benchmark-context').textContent = context.join(' · ');
+    $('#benchmark-method-title').textContent = `${c.methodTitle} ${single ? 'S5' : 'S6'}`;
+    const method = single ? [c.methodSingle, c.versions[condition], c.subset] : [c.methodMulti, condition && c.composition];
+    $('#benchmark-method-text').textContent = [definition, ...method].filter(Boolean).join(' ');
   }
-  root.querySelectorAll('[data-bench-dataset]').forEach(b=>b.addEventListener('click',()=>{dataset=Number(b.dataset.benchDataset);draw();}));
-  $('#benchmark-metric').addEventListener('change',draw);$('#benchmark-condition').addEventListener('change',draw);
-  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});draw();
+
+  document.querySelectorAll('[data-bench-proof]').forEach(link => {
+    const index = Number(link.dataset.benchProof);
+    link.querySelector('strong').firstChild.textContent = data.single['Gan Jiang'][0][index].toFixed(2);
+    link.addEventListener('click', () => {
+      dataset = index;
+      metricSelect.value = 'single';
+      conditionSelect.value = '0';
+      draw();
+    });
+  });
+  datasets.forEach(button => button.addEventListener('click', () => {
+    dataset = Number(button.dataset.benchDataset);
+    draw();
+  }));
+  metricSelect.addEventListener('change', draw);
+  conditionSelect.addEventListener('change', draw);
+  new MutationObserver(draw).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+  draw();
 })();

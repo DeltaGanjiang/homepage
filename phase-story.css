@@ -63,6 +63,15 @@
 @keyframes benchmarkGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:1000px){.phase-story-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.phase-story-narrative{padding:24px}.benchmark-toolbar{gap:15px}.benchmark-chart{padding:25px 20px}.benchmark-row{grid-template-columns:108px minmax(0,1fr) 50px;gap:8px;font-size:10px}.benchmark-scale{margin-left:116px;margin-right:58px}.benchmark-highlight{padding:28px 20px}}
 @media(max-width:800px){.phase-story-layout,.benchmark-layout{grid-template-columns:1fr}.phase-story-narrative{min-height:340px}.phase-data-button{grid-template-columns:115px minmax(0,1fr) 55px;padding:7px 4px}.benchmark-highlight{border-left:0;border-top:1px solid var(--theme-border, #29334b);display:grid;grid-template-columns:1fr 1fr;gap:10px 25px}.benchmark-highlight>p:first-child{grid-column:1/-1;margin:0}.benchmark-highlight>strong{grid-column:1;grid-row:2}.benchmark-highlight>span{grid-column:1;grid-row:3;margin:0}#benchmark-comparison{grid-column:2;grid-row:2/4;margin:0;align-self:center}.benchmark-score{grid-column:1/-1}.science-benchmark{padding:65px 0}.benchmark-toolbar{padding:20px}.benchmark-toolbar label{flex:1 1 190px;justify-content:space-between}.benchmark-toolbar .science-switch{width:100%;justify-content:space-between}.benchmark-toolbar .science-switch button{flex:1}.benchmark-method{padding:17px 20px}.benchmark-chart-heading{flex-wrap:wrap}}
+@media(max-width:480px){
+  .benchmark-scale{margin:0 0 8px;font-size:10px}
+  .benchmark-row{grid-template-columns:1fr auto;align-content:center;gap:5px 10px;font-size:12px}
+  .benchmark-track{grid-area:2/1/3/-1;height:12px}
+}
+@media(max-width:370px){
+  .benchmark-toolbar label{flex-direction:column;align-items:stretch;gap:5px}
+  #benchmark-comparison{grid-column:1/-1;grid-row:auto}
+}
 @media(prefers-reduced-motion:reduce){.benchmark-track i{animation:none}.phase-data-track i{transition:none}}
 #xrd-traces path{animation:xrdTraceReveal .55s ease both}
 @keyframes xrdTraceReveal{from{opacity:0}}

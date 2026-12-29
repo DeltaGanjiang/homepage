@@ -42,9 +42,9 @@
     <script defer src="intro-scene.js"></script>
     <script defer src="script.js"></script>
     <script defer src="science-data.js"></script>
-    <script defer src="assets/science/benchmark-data.js"></script>
+    <script defer src="assets/science/benchmark-data.js?v=20261229"></script>
     <script defer src="phase-story.js"></script>
-    <script defer src="science-charts.js"></script>
+    <script defer src="science-charts.js?v=20261229"></script>
     <script defer src="design.js"></script>
     <script defer src="egypt-story.js"></script>
     <script defer src="community.js"></script>
@@ -194,7 +194,13 @@
             <a class="hero-frontier-caption" href="#vision" data-vision-copy="heroCaption">从理解结构，走向下一次科学发现。</a>
           </figcaption>
         </figure>
-        <div class="hero-proof"><p data-design-copy="proofLabel">仅输入 XRD<br />单相 Top-1 准确率</p><a href="#benchmarks"><span>MP500</span><strong>96.30<small>%</small></strong></a><a href="#benchmarks"><span>RRUFF</span><strong>81.78<small>%</small></strong></a><a href="#benchmarks"><span>opXRD</span><strong>40.83<small>%</small></strong></a><a class="proof-link" href="#benchmarks" data-design-copy="compare">查看基线对比</a></div>
+        <div class="hero-proof">
+          <p data-design-copy="proofLabel">仅输入 XRD<br />单相 Top-1 准确率</p>
+          <a href="#benchmarks" data-bench-proof="0"><span>MP500</span><strong>96.30<small>%</small></strong></a>
+          <a href="#benchmarks" data-bench-proof="1"><span>RRUFF</span><strong>81.78<small>%</small></strong></a>
+          <a href="#benchmarks" data-bench-proof="2"><span>opXRD</span><strong>40.83<small>%</small></strong></a>
+          <a class="proof-link" href="#benchmarks" data-design-copy="compare">查看基线对比</a>
+        </div>
       </section>
       <section id="instrument-control" class="hardware-home section-shell" aria-labelledby="hardware-home-title">
         <div class="field-cover">
@@ -422,9 +428,54 @@
       <section id="benchmarks" class="science-benchmark section-shell" aria-labelledby="benchmark-title">
         <header class="phase-story-heading"><div><p class="eyebrow" data-bench-copy="eyebrow">DeltaXRDbench</p><h2 id="benchmark-title" data-bench-copy="title">物相识别评测</h2></div><p data-bench-copy="intro">从模拟图谱到真实实验，在相同任务与输入条件下，查看干将与各基线的识别表现。</p></header>
         <div class="benchmark-board">
-          <div class="benchmark-toolbar"><div class="science-switch" role="group" aria-label="Dataset"><button type="button" data-bench-dataset="0" aria-pressed="true">MP500</button><button type="button" data-bench-dataset="1" aria-pressed="false">RRUFF</button><button type="button" data-bench-dataset="2" aria-pressed="false">opXRD</button></div><label><span data-bench-copy="metricLabel">任务 / 指标</span><select id="benchmark-metric"><option value="single">单相 · Top-1</option><option value="multiF1">多相 · F1</option><option value="multiExact">多相 · 完整相集</option></select></label><label><span data-bench-copy="inputLabel">输入条件</span><select id="benchmark-condition"><option value="0">仅 XRD</option><option value="1">XRD + 组成信息</option></select></label></div>
-          <div class="benchmark-layout"><div class="benchmark-chart"><div class="benchmark-chart-heading"><h3 id="benchmark-chart-title"></h3><span data-bench-copy="higher">越高越好</span></div><div class="benchmark-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div><div id="benchmark-bars" role="img"></div><p id="benchmark-context"></p></div><aside class="benchmark-highlight" aria-live="polite"><p data-bench-copy="lead">领先当前最强基线</p><strong id="benchmark-gain"></strong><span data-bench-copy="pp">个百分点</span><p id="benchmark-comparison"></p><div class="benchmark-score"><span>GanJiang</span><b id="benchmark-score"></b></div></aside></div>
-          <details class="benchmark-method"><summary data-bench-copy="methodTitle">数据来源与评测口径</summary><p id="benchmark-method-text"></p></details>
+          <div class="benchmark-toolbar">
+            <div class="science-switch" role="group" aria-label="数据集">
+              <button type="button" data-bench-dataset="0" aria-pressed="true">MP500</button>
+              <button type="button" data-bench-dataset="1" aria-pressed="false">RRUFF</button>
+              <button type="button" data-bench-dataset="2" aria-pressed="false">opXRD</button>
+            </div>
+            <label><span data-bench-copy="metricLabel">任务 / 指标</span>
+              <select id="benchmark-metric">
+                <option value="single">单相 · Top-1</option>
+                <option value="singleTop3">单相 · Top-3</option>
+                <option value="singleTop5">单相 · Top-5</option>
+                <option value="singleMRR5">单相 · MRR@5</option>
+                <option value="multiF1">多相 · F1</option>
+                <option value="multiExact">多相 · 完整相集</option>
+                <option value="multiPrecision">多相 · 精确率</option>
+                <option value="multiRecall">多相 · 召回率</option>
+                <option value="multiCoverage">多相 · 覆盖率</option>
+              </select>
+            </label>
+            <label><span data-bench-copy="inputLabel">输入条件</span>
+              <select id="benchmark-condition">
+                <option value="0">仅 XRD</option>
+                <option value="1">XRD + 组成信息</option>
+              </select>
+            </label>
+          </div>
+          <div class="benchmark-layout">
+            <div class="benchmark-chart">
+              <div class="benchmark-chart-heading">
+                <h3 id="benchmark-chart-title"></h3>
+                <span id="benchmark-annotation">越高越好</span>
+              </div>
+              <div class="benchmark-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+              <div id="benchmark-bars" role="img"></div>
+              <p id="benchmark-context"></p>
+            </div>
+            <aside class="benchmark-highlight" aria-live="polite">
+              <p id="benchmark-lead">领先最强基线</p>
+              <strong id="benchmark-gain"></strong>
+              <span data-bench-copy="pp">个百分点</span>
+              <p id="benchmark-comparison"></p>
+              <div class="benchmark-score"><span>GanJiang</span><b id="benchmark-score"></b></div>
+            </aside>
+          </div>
+          <details class="benchmark-method">
+            <summary id="benchmark-method-title">数据来源与评测口径</summary>
+            <p id="benchmark-method-text"></p>
+          </details>
         </div>
       </section>
       <section id="presentation" class="presentation section-shell" data-reveal aria-labelledby="presentation-title">
